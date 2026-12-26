@@ -1,0 +1,21 @@
+cff-version: 1.2.0
+message: "If you use this lab, please cite it as below."
+title: "LAB 27 — Vehicle Dynamics & Automotive Engineering Lab"
+abstract: "Interactive bilingual educational university lab (MURTAZA ENGINEERING & TECHNOLOGY LABS): longitudinal performance with traction-capped acceleration, bisection top speed and labelled simplified 0-100 km/h integration, braking and longitudinal load transfer with ideal brake bias, linear bicycle-model cornering with understeer gradient and characteristic/critical speed, labelled simplified Pacejka tire model, quarter-car suspension eigenvalues and RK4 road-step response, drivetrain gearing and approximate gradeability, and strict CSV speed-trace analysis. Simplified models are labelled with documented limits. Educational only: not vehicle design or safety certification."
+type: software
+authors:
+  - name: "Mortada"
+    alias: "Developer Mortada / المطور مرتضى"
+version: "1.0.0"
+date-released: "2026-12-26"
+url: "https://murtaza-omr.github.io/lab-vehicle-dynamics/"
+repository-code: "https://github.com/Murtaza-omr/lab-vehicle-dynamics"
+license: MIT
+keywords:
+  - vehicle dynamics
+  - automotive engineering
+  - braking
+  - understeer
+  - Pacejka
+  - quarter-car suspension
+  - drivetrain

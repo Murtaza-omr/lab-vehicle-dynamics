@@ -1,0 +1,1169 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-mz-theme="wave">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LAB 27 — مختبر ديناميكا المركبات وهندسة السيارات | Vehicle Dynamics &amp; Automotive Engineering Lab</title>
+<meta name="description" content="Interactive bilingual vehicle dynamics and automotive engineering lab: longitudinal performance and top speed, braking and load transfer, bicycle-model cornering and understeer, simplified Pacejka tire model, quarter-car suspension, drivetrain gearing, strict CSV speed-trace analysis. Educational simplified models, labelled. Developer Mortada.">
+<style>
+:root{--bg:#050914;--bg2:#0a1226;--card:rgba(16,28,54,.72);--card2:rgba(20,36,68,.85);--line:rgba(125,211,252,.28);--txt:#eef6ff;--mut:#a9bedd;--em:#34d399;--cy:#7dd3fc;--vi:#c084fc;--red:#ef4444;--amber:#fbbf24}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:radial-gradient(1100px 600px at 85% -10%,rgba(192,132,252,.22),transparent 60%),radial-gradient(900px 550px at 8% 0%,rgba(52,211,153,.16),transparent 55%),linear-gradient(180deg,var(--bg),var(--bg2) 45%,var(--bg));color:var(--txt);font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;line-height:1.65;overflow-x:hidden}
+.wrap{max-width:1180px;margin:0 auto;padding:14px 14px 90px;position:relative;z-index:1}
+a{color:var(--cy)}
+:focus-visible{outline:3px solid var(--amber);outline-offset:2px;border-radius:6px}
+.topbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding:10px 4px}
+.brand{font-weight:800;letter-spacing:.06em;font-size:.86rem;color:var(--cy)}
+.brand small{display:block;color:var(--mut);letter-spacing:0;font-weight:600}
+.langbtns{display:flex;gap:8px}
+button,.btn{cursor:pointer;border:1px solid var(--line);background:linear-gradient(120deg,rgba(52,211,153,.25),rgba(125,211,252,.25),rgba(192,132,252,.28),rgba(52,211,153,.25));background-size:220% 100%;color:var(--txt);border-radius:12px;padding:9px 16px;font:inherit;font-weight:700;animation:flow 7s linear infinite;transition:transform .18s,box-shadow .18s}
+button:hover,.btn:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(125,211,252,.28)}
+button[aria-pressed="true"]{box-shadow:inset 0 0 0 2px var(--em)}
+@keyframes flow{to{background-position:220% 0}}
+.hero{position:relative;border:1px solid var(--line);border-radius:24px;overflow:hidden;background:rgba(8,15,34,.78);backdrop-filter:blur(16px) saturate(1.4);box-shadow:0 18px 50px rgba(0,0,0,.45),0 0 42px rgba(125,211,252,.14)}
+.hero::before{content:"";position:absolute;inset:0;padding:2px;border-radius:24px;background:conic-gradient(from var(--ang,0deg),var(--em),var(--cy),var(--vi),var(--em));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:spinang 9s linear infinite;pointer-events:none}
+@property --ang{syntax:"<angle>";initial-value:0deg;inherits:false}
+@keyframes spinang{to{--ang:360deg}}
+#heroCanvas{display:block;width:100%;height:300px}
+.heroTxt{padding:6px 22px 22px;text-align:center}
+h1{margin:4px 0 6px;font-size:clamp(1.7rem,5.4vw,3.1rem);line-height:1.25;background:linear-gradient(100deg,var(--em),var(--cy),var(--vi),var(--em));background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:flow 6s linear infinite;filter:drop-shadow(0 0 14px rgba(125,211,252,.35))}
+.sub{color:var(--mut);max-width:860px;margin:0 auto}
+.credit{font-weight:800;color:var(--em);margin-top:10px}
+nav.toc{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0}
+nav.toc a{text-decoration:none;display:inline-flex;align-items:center;min-height:44px;border:1px solid var(--line);border-radius:999px;padding:6px 13px;background:rgba(16,28,54,.7);font-size:.9rem;font-weight:700;transition:transform .18s,box-shadow .18s}
+nav.toc a:hover{transform:translateY(-2px);box-shadow:0 6px 18px rgba(52,211,153,.3)}
+section.card,.dash{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px;margin:18px 0;backdrop-filter:blur(14px) saturate(1.35);box-shadow:0 12px 34px rgba(0,0,0,.38);position:relative;overflow:hidden}
+section.card::before,.dash::before{content:"";position:absolute;top:0;inset-inline:0;height:3px;background:linear-gradient(90deg,var(--em),var(--cy),var(--vi),var(--em));background-size:220% 100%;animation:flow 6s linear infinite}
+h2{margin:2px 0 8px;font-size:clamp(1.2rem,3.4vw,1.6rem);display:flex;align-items:center;gap:10px}
+h2 .ic{flex:0 0 auto;width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:rgba(125,211,252,.14);border:1px solid var(--line)}
+h2 svg{width:24px;height:24px;stroke:var(--cy);fill:none;stroke-width:1.7;animation:bob 3.2s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-3px) rotate(8deg)}}
+.desc{color:var(--mut);margin:4px 0 10px}
+.eq{direction:ltr;text-align:center;font-family:Georgia,"Times New Roman",serif;background:rgba(5,10,24,.65);border:1px dashed rgba(125,211,252,.4);border-radius:12px;padding:9px 12px;margin:10px 0;color:#d9f6ff;overflow-x:auto;white-space:nowrap}
+.ctl{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin:12px 0}
+.field{display:flex;flex-direction:column;gap:4px;min-width:0}
+.field label{font-weight:700;font-size:.92rem}
+.field .unit{color:var(--mut);font-weight:600;font-size:.82rem}
+input,select,textarea{min-width:0;background:rgba(5,10,24,.82);color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:9px 11px;font:inherit;width:100%}
+input:focus,select:focus,textarea:focus{border-color:var(--em);box-shadow:0 0 0 3px rgba(52,211,153,.25)}
+.checkrow{display:flex;align-items:center;gap:9px;font-weight:700;padding-top:24px}
+.checkrow input{width:20px;height:20px;accent-color:var(--em)}
+.results{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin:12px 0}
+.res{background:var(--card2);border:1px solid rgba(125,211,252,.22);border-radius:14px;padding:10px 13px}
+.res .k{color:var(--mut);font-size:.86rem;font-weight:700}
+.res .v{font-size:1.22rem;font-weight:800;background:linear-gradient(100deg,#a7f3d0,var(--cy),#e9d5ff);-webkit-background-clip:text;background-clip:text;color:transparent;word-break:break-word}
+.res .u{color:var(--mut);font-size:.82rem;font-weight:700}
+.warn{border:1px solid rgba(251,191,36,.55);background:rgba(251,191,36,.1);color:#fde68a;border-radius:12px;padding:9px 13px;margin:10px 0}
+.warn:empty{position:absolute;width:1px;height:1px;margin:0;padding:0;border:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.note{color:var(--mut);font-size:.92rem;border-inline-start:3px solid var(--vi);padding-inline-start:11px;margin:10px 0}
+canvas.chart{display:block;width:100%;height:230px;background:rgba(5,10,24,.55);border:1px solid rgba(125,211,252,.2);border-radius:14px;margin:10px 0}
+.kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:11px;margin:12px 0}
+.kpi{background:var(--card2);border:1px solid rgba(125,211,252,.25);border-radius:16px;padding:12px;position:relative;overflow:hidden;animation:pulseGlow 4.5s ease-in-out infinite}
+.kpi:nth-child(3n){animation-delay:1.2s}.kpi:nth-child(3n+1){animation-delay:2.1s}
+@keyframes pulseGlow{0%,100%{box-shadow:0 0 0 rgba(125,211,252,0)}50%{box-shadow:0 0 20px rgba(125,211,252,.32)}}
+.kpi .k{color:var(--mut);font-size:.82rem;font-weight:800;min-height:2.4em}
+.kpi .v{font-size:1.28rem;font-weight:900;background:linear-gradient(100deg,#a7f3d0,var(--cy),#e9d5ff);-webkit-background-clip:text;background-clip:text;color:transparent;word-break:break-word}
+.kpi .u{color:var(--mut);font-size:.8rem;font-weight:700}
+.kpi.changed{animation:kpiPop .65s ease}
+@keyframes kpiPop{0%{transform:scale(1)}35%{transform:scale(1.06)}100%{transform:scale(1)}}
+.log{background:rgba(5,10,24,.6);border:1px solid rgba(125,211,252,.2);border-radius:14px;padding:10px 16px;max-height:170px;overflow:auto}
+.log li{margin:4px 0;color:var(--mut);font-size:.92rem}
+.log time{color:var(--cy);font-weight:700}
+.bars{margin:12px 0;display:grid;gap:9px}
+.barRow{display:grid;grid-template-columns:minmax(120px,220px) 1fr minmax(86px,auto);gap:10px;align-items:center;font-size:.9rem}
+.barTrack{height:18px;background:rgba(5,10,24,.75);border:1px solid var(--line);border-radius:999px;overflow:hidden}
+.barFill{height:100%;border-radius:999px;background:linear-gradient(90deg,var(--em),var(--cy),var(--vi));background-size:200% 100%;animation:flow 5s linear infinite;transition:width .5s ease;min-width:0}
+.tblWrap{overflow-x:auto;border:1px solid rgba(125,211,252,.22);border-radius:14px;margin:10px 0}
+table{border-collapse:collapse;width:100%;min-width:480px;font-size:.9rem}
+th,td{padding:7px 10px;border-bottom:1px solid rgba(125,211,252,.15);text-align:start;white-space:nowrap}
+th{color:var(--cy);background:rgba(10,20,44,.85)}
+textarea{min-height:130px;direction:ltr;text-align:left;font-family:ui-monospace,Consolas,monospace;font-size:16px}
+.btnRow{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}
+footer{margin-top:26px;border-top:1px solid var(--line);padding-top:16px;color:var(--mut);text-align:center}
+footer .big{color:var(--txt);font-weight:800}
+.heroTxt a,footer a{text-decoration:underline;text-underline-offset:3px}
+.skip{position:absolute;inset-inline-start:10px;top:-60px;z-index:80;background:#0a1226;padding:10px 16px;border-radius:10px}
+.skip:focus{top:10px}
+/* Sabouna AI */
+#sabBtn{position:fixed;bottom:18px;inset-inline-end:18px;width:66px;height:66px;border-radius:50%;border:2px solid rgba(255,255,255,.55);background:radial-gradient(circle at 32% 28%,#fca5a5,#ef4444 45%,#991b1b 100%);box-shadow:0 12px 30px rgba(239,68,68,.5);z-index:60;display:grid;place-items:center;padding:0;animation:none}
+#sabBtn:hover{transform:scale(1.07)}
+.eyes{display:flex;gap:11px}
+.eye{width:15px;height:19px;background:#fff;border-radius:50%;display:grid;place-items:center;overflow:hidden}
+.pupil{width:7px;height:9px;background:#111827;border-radius:50%;transition:transform .08s linear}
+#sabPanel{position:fixed;bottom:96px;inset-inline-end:16px;width:min(92vw,390px);max-height:min(72vh,600px);display:none;flex-direction:column;background:rgba(8,15,34,.97);border:1px solid var(--line);border-radius:20px;z-index:61;box-shadow:0 22px 55px rgba(0,0,0,.6);overflow:hidden}
+#sabPanel.open{display:flex;animation:sabIn .3s ease}
+@keyframes sabIn{from{opacity:.35;transform:translateY(14px) scale(.97)}to{opacity:1;transform:none}}
+#sabHead{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;background:linear-gradient(100deg,rgba(239,68,68,.35),rgba(192,132,252,.3));font-weight:900}
+#sabClose{padding:8px 14px;min-height:44px;min-width:44px;border-radius:9px}
+#sabQuick{display:flex;flex-wrap:wrap;gap:7px;padding:10px 12px 2px}
+#sabQuick button{font-size:.82rem;padding:10px 12px;min-height:44px;border-radius:999px}
+#sabMsgs{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:9px;min-height:150px}
+.msg{max-width:88%;padding:9px 13px;border-radius:16px;white-space:pre-wrap;word-break:break-word}
+.msg.user{align-self:flex-end;background:rgba(52,211,153,.24);border:1px solid rgba(52,211,153,.45)}
+.msg.bot{align-self:flex-start;background:rgba(125,211,252,.15);border:1px solid rgba(125,211,252,.35)}
+#sabForm{display:flex;gap:8px;padding:12px;border-top:1px solid var(--line)}
+#sabForm input{flex:1}
+@media (max-width:560px){
+ .wrap{padding:10px 9px 90px}
+ .topbar{padding:4px 2px;gap:6px}.brand{font-size:.76rem}.langbtns button{padding:7px 12px;min-height:44px}
+ #heroCanvas{height:168px}
+ .heroTxt{padding:2px 12px 14px}.heroTxt h1{font-size:1.45rem}.sub{font-size:.92rem}
+ table{min-width:0}th,td{white-space:normal;overflow-wrap:anywhere;word-break:break-word}
+ .eq{white-space:normal;overflow-wrap:anywhere;word-break:break-word}
+ .kpis{grid-template-columns:repeat(auto-fill,minmax(128px,1fr))}
+ .barRow{grid-template-columns:1fr;gap:4px}
+ section.card,.dash{padding:14px 12px}
+ .checkrow{padding-top:2px}
+}
+@media (prefers-reduced-motion:reduce){
+ *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+}
+canvas.chart.orbit{height:340px}
+@media (forced-colors:active){
+ h1,.res .v,.kpi .v{color:CanvasText;background:none;-webkit-background-clip:border-box;background-clip:border-box;filter:none}
+}
+</style>
+<style>
+.tblWrap{overflow-x:auto}.warn{color:var(--amber);font-weight:700}.ok{color:var(--em);font-weight:700}.note{color:var(--mut);font-size:.92rem}
+.eq{font-family:ui-monospace,Consolas,monospace;direction:ltr;text-align:left;background:rgba(5,9,20,.55);border:1px solid var(--line);border-radius:12px;padding:10px 14px;overflow-x:auto;white-space:nowrap}
+@media(max-width:560px){#heroCanvas{height:168px}.eq{white-space:normal;overflow-wrap:anywhere;word-break:break-word}}
+</style>
+</head>
+<body>
+<a class="skip" href="#dashboard" data-ar="تخطَّ إلى لوحة التحكم" data-en="Skip to dashboard">تخطَّ إلى لوحة التحكم</a>
+<main class="wrap">
+<div class="topbar"><div class="brand">MURTAZA ENGINEERING &amp; TECHNOLOGY LABS<small data-ar="LAB 27 — ديناميكا المركبات وهندسة السيارات" data-en="LAB 27 — Vehicle Dynamics &amp; Automotive Engineering">LAB 27 — ديناميكا المركبات وهندسة السيارات</small></div>
+<div class="langbtns" role="group" aria-label="Language / اللغة"><button type="button" id="langAr" aria-pressed="true">العربية</button><button type="button" id="langEn" aria-pressed="false">English</button></div></div>
+<header class="hero"><canvas id="heroCanvas" aria-hidden="true"></canvas><div class="heroTxt">
+<h1 data-ar="مختبر ديناميكا المركبات وهندسة السيارات" data-en="Vehicle Dynamics &amp; Automotive Engineering Lab">مختبر ديناميكا المركبات وهندسة السيارات</h1>
+<p class="sub" data-ar="مختبر جامعي تفاعلي: أداء طولي وسرعة قصوى وتسارع، كبح وانتقال أحمال، انعطاف بنموذج الدراجة ونقص/فرط التوجيه، إطار Pacejka مبسط موسوم، تعليق ربع سيارة، منظومة دفع وتروس، وتحليل أثر سرعة CSV حقيقي — بحسابات صحيحة وحدود نموذج موثقة ونماذج مبسطة موسومة صراحة." data-en="An interactive university lab: longitudinal performance, top speed and acceleration, braking and load transfer, bicycle-model cornering with understeer/oversteer, labelled simplified Pacejka tire model, quarter-car suspension, drivetrain gearing, and real CSV speed-trace analysis — with correct mathematics, documented model limits and explicitly labelled simplified models.">مختبر جامعي تفاعلي: أداء طولي وسرعة قصوى وتسارع، كبح وانتقال أحمال، انعطاف بنموذج الدراجة ونقص/فرط التوجيه، إطار Pacejka مبسط موسوم، تعليق ربع سيارة، منظومة دفع وتروس، وتحليل أثر سرعة CSV حقيقي — بحسابات صحيحة وحدود نموذج موثقة ونماذج مبسطة موسومة صراحة.</p>
+<p class="credit"><span data-ar="المطور مرتضى / Developer Mortada" data-en="Developer Mortada / المطور مرتضى">المطور مرتضى / Developer Mortada</span> · Developer: MURTAZA</p>
+<p><a href="https://murtaza-omr.github.io/murtaza-engineering-labs/" data-ar="المنصة الموحدة للمختبرات" data-en="Unified labs platform">المنصة الموحدة للمختبرات</a> · <a href="https://murtaza-omr.github.io/" data-ar="منصة المطور مرتضى" data-en="Mortada Platform">منصة المطور مرتضى</a> · <a href="https://github.com/Murtaza-omr/lab-vehicle-dynamics" data-ar="المستودع" data-en="Repository">المستودع</a></p>
+</div></header>
+
+<section class="dash" id="dashboard" tabindex="-1"><h2><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 19V9M10 19V5M16 19v-8M22 19H2"/></svg></span><span data-ar="لوحة التحكم الحية" data-en="Live dashboard">لوحة التحكم الحية</span></h2><p class="desc" data-ar="14 مؤشراً محسوباً فوراً من مدخلاتك الحية في كل الأقسام أدناه — غيّر أي قيمة وستتحدث اللوحة والرسوم مباشرة." data-en="14 indicators computed instantly from your live inputs in every section below — change any value and the dashboard and plots update immediately.">14 مؤشراً محسوباً فوراً من مدخلاتك الحية في كل الأقسام أدناه — غيّر أي قيمة وستتحدث اللوحة والرسوم مباشرة.</p><div class="kpis">
+<div class="kpi"><div class="k" data-ar="المقاومة الكلية" data-en="Total resistance">المقاومة الكلية</div><div class="v" id="kRes">—</div><div class="u">N</div></div>
+<div class="kpi"><div class="k" data-ar="القدرة المطلوبة" data-en="Required power">القدرة المطلوبة</div><div class="v" id="kPreq">—</div><div class="u">kW</div></div>
+<div class="kpi"><div class="k" data-ar="السرعة القصوى" data-en="Top speed">السرعة القصوى</div><div class="v" id="kVmax">—</div><div class="u">km/h</div></div>
+<div class="kpi"><div class="k" data-ar="تسارع 0–100 كم/س (مبسط موسوم)" data-en="0–100 km/h (labelled simplified)">تسارع 0–100 كم/س (مبسط موسوم)</div><div class="v" id="k0100">—</div><div class="u">s</div></div>
+<div class="kpi"><div class="k" data-ar="مسافة التوقف الكلية" data-en="Total stopping distance">مسافة التوقف الكلية</div><div class="v" id="kStop">—</div><div class="u">m</div></div>
+<div class="kpi"><div class="k" data-ar="مسافة الكبح" data-en="Braking distance">مسافة الكبح</div><div class="v" id="kBrake">—</div><div class="u">m</div></div>
+<div class="kpi"><div class="k" data-ar="انتقال الحمل الطولي" data-en="Longitudinal load transfer">انتقال الحمل الطولي</div><div class="v" id="kTransfer">—</div><div class="u">N</div></div>
+<div class="kpi"><div class="k" data-ar="معدل الانعراج" data-en="Yaw rate">معدل الانعراج</div><div class="v" id="kYaw">—</div><div class="u">°/s</div></div>
+<div class="kpi"><div class="k" data-ar="التسارع الجانبي" data-en="Lateral acceleration">التسارع الجانبي</div><div class="v" id="kAy">—</div><div class="u">g</div></div>
+<div class="kpi"><div class="k" data-ar="تدرّج نقص التوجيه Kus" data-en="Understeer gradient Kus">تدرّج نقص التوجيه Kus</div><div class="v" id="kKus">—</div><div class="u">°/g</div></div>
+<div class="kpi"><div class="k" data-ar="قمة قوة الإطار الجانبية" data-en="Peak tire lateral force">قمة قوة الإطار الجانبية</div><div class="v" id="kFyPeak">—</div><div class="u">N</div></div>
+<div class="kpi"><div class="k" data-ar="تردد جسم التعليق" data-en="Suspension body frequency">تردد جسم التعليق</div><div class="v" id="kBodyF">—</div><div class="u">Hz</div></div>
+<div class="kpi"><div class="k" data-ar="تردد قفز العجلة" data-en="Wheel-hop frequency">تردد قفز العجلة</div><div class="v" id="kHopF">—</div><div class="u">Hz</div></div>
+<div class="kpi"><div class="k" data-ar="قوة الجر عند العجلة" data-en="Wheel tractive force">قوة الجر عند العجلة</div><div class="v" id="kTractive">—</div><div class="u">N</div></div>
+</div><div class="btnRow"><button type="button" id="expCsv" data-ar="تصدير CSV" data-en="Export CSV">تصدير CSV</button><button type="button" id="expJson" data-ar="تصدير JSON" data-en="Export JSON">تصدير JSON</button></div>
+<p class="note" data-ar="التصدير منظّف ضد حقن الصيغ ويحمل علم صلاحية موثقاً: valid=true فقط إذا كانت كل المدخلات الأساسية في الأقسام 1–6 صالحة فيزيائياً وبلا فيض مشتق، وبلا رفع محور خلفي عند الكبح، وبلا انعطاف عند/بعد الحرجة أو زوايا انزلاق &gt;15°، وبلا نطاقات إطار عبثية، وقابلية الصعود معرّفة." data-en="Exports are sanitised against formula injection and carry a documented validity flag: valid=true only when all core inputs in sections 1–6 are physically valid with no derived overflow, no braking rear-axle lift, no near/beyond-critical cornering or slip angles &gt;15°, no absurd tire ranges, and gradeability defined.">التصدير منظّف ضد حقن الصيغ ويحمل علم صلاحية موثقاً: valid=true فقط إذا كانت كل المدخلات الأساسية في الأقسام 1–6 صالحة فيزيائياً وبلا فيض مشتق، وبلا رفع محور خلفي عند الكبح، وبلا انعطاف عند/بعد الحرجة أو زوايا انزلاق &gt;15°، وبلا نطاقات إطار عبثية، وقابلية الصعود معرّفة.</p>
+<h3 data-ar="سجل الأحداث" data-en="Event log">سجل الأحداث</h3><ul class="log" id="eventLog"></ul></section>
+<nav class="toc" aria-label="Sections / الأقسام">
+<a href="#dashboard" data-ar="لوحة التحكم" data-en="Dashboard">لوحة التحكم</a>
+<a href="#longitudinal" data-ar="الأداء الطولي" data-en="Longitudinal">الأداء الطولي</a>
+<a href="#braking" data-ar="الكبح والأحمال" data-en="Braking & loads">الكبح والأحمال</a>
+<a href="#cornering" data-ar="الانعطاف" data-en="Cornering">الانعطاف</a>
+<a href="#tire" data-ar="الإطار Pacejka" data-en="Pacejka tire">الإطار Pacejka</a>
+<a href="#suspension" data-ar="التعليق" data-en="Suspension">التعليق</a>
+<a href="#drivetrain" data-ar="منظومة الدفع" data-en="Drivetrain">منظومة الدفع</a>
+<a href="#csv" data-ar="أثر سرعة CSV" data-en="CSV speed trace">أثر سرعة CSV</a>
+<a href="#theory" data-ar="النظرية والمراجع" data-en="Theory & references">النظرية والمراجع</a>
+</nav>
+
+<section class="card" id="longitudinal"><h2><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 16l2-6h11l4 4h1v4h-2"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/><path d="M9 17h6"/></svg></span><span data-ar="1) الأداء الطولي — مقاومة وقدرة وسرعة قصوى وتسارع" data-en="1) Longitudinal performance — resistance, power, top speed & acceleration">1) الأداء الطولي — مقاومة وقدرة وسرعة قصوى وتسارع</span></h2>
+<p class="desc" data-ar="قوى هواء وتدحرج وميل، قدرة مطلوبة، تسارع متاح مسقوف بالجر، سرعة قصوى بحل عددي، وزمن 0–100 بتكامل عددي مبسط موسوم." data-en="Aero, rolling and grade forces, required power, traction-capped available acceleration, numerically solved top speed, and a labelled simplified numerical 0–100 km/h integration.">قوى هواء وتدحرج وميل، قدرة مطلوبة، تسارع متاح مسقوف بالجر، سرعة قصوى بحل عددي، وزمن 0–100 بتكامل عددي مبسط موسوم.</p>
+<div class="eq">F_aero=½ρC_dAv² · F_rr=C_rr·mg·cosθ · F_grade=mg·sinθ · θ=atan(grade/100) · P_req=F_res·v · F_trac≤μ·f_driven·mg·cosθ</div>
+<div class="ctl">
+<div class="field"><label for="mass"><span data-ar="كتلة المركبة m" data-en="Vehicle mass m">كتلة المركبة m</span> <span class="unit">kg</span></label><input id="mass" type="number" step="any" value="1500" inputmode="decimal"></div>
+<div class="field"><label for="cd"><span data-ar="معامل السحب Cd" data-en="Drag coefficient Cd">معامل السحب Cd</span> <span class="unit">—</span></label><input id="cd" type="number" step="any" value="0.30" inputmode="decimal"></div>
+<div class="field"><label for="area"><span data-ar="المساحة الأمامية A" data-en="Frontal area A">المساحة الأمامية A</span> <span class="unit">m²</span></label><input id="area" type="number" step="any" value="2.2" inputmode="decimal"></div>
+<div class="field"><label for="rhoAir"><span data-ar="كثافة الهواء ρ" data-en="Air density ρ">كثافة الهواء ρ</span> <span class="unit">kg/m³</span></label><input id="rhoAir" type="number" step="any" value="1.225" inputmode="decimal"></div>
+<div class="field"><label for="crr"><span data-ar="معامل مقاومة التدحرج Crr" data-en="Rolling resistance Crr">معامل مقاومة التدحرج Crr</span> <span class="unit">—</span></label><input id="crr" type="number" step="any" value="0.01" inputmode="decimal"></div>
+<div class="field"><label for="grade"><span data-ar="الميل (موجب صعوداً)" data-en="Grade (positive uphill)">الميل (موجب صعوداً)</span> <span class="unit">%</span></label><input id="grade" type="number" step="any" value="0" inputmode="decimal"></div>
+<div class="field"><label for="speed"><span data-ar="السرعة" data-en="Speed">السرعة</span> <span class="unit">km/h</span></label><input id="speed" type="number" step="any" value="100" inputmode="decimal"></div>
+<div class="field"><label for="power"><span data-ar="القدرة المتاحة عند العجلات" data-en="Available power at wheels">القدرة المتاحة عند العجلات</span> <span class="unit">kW</span></label><input id="power" type="number" step="any" value="110" inputmode="decimal"></div>
+<div class="field"><label for="drivenFrac"><span data-ar="كسر حمل المحور المدفوع" data-en="Driven-axle load fraction">كسر حمل المحور المدفوع</span> <span class="unit">—</span></label><input id="drivenFrac" type="number" step="any" value="0.6" inputmode="decimal"></div>
+<div class="field"><label for="muTrac"><span data-ar="معامل احتكاك الجر μ" data-en="Traction friction μ">معامل احتكاك الجر μ</span> <span class="unit">—</span></label><input id="muTrac" type="number" step="any" value="0.8" inputmode="decimal"></div>
+</div>
+<div class="warn" role="alert" id="longWarn"></div>
+<div class="results">
+<div class="res"><div class="k" data-ar="قوة السحب الهوائي" data-en="Aerodynamic drag force">قوة السحب الهوائي</div><div class="v" id="rFaero">—</div><div class="u">N</div></div>
+<div class="res"><div class="k" data-ar="قوة مقاومة التدحرج" data-en="Rolling resistance force">قوة مقاومة التدحرج</div><div class="v" id="rFrr">—</div><div class="u">N</div></div>
+<div class="res"><div class="k" data-ar="قوة الميل" data-en="Grade force">قوة الميل</div><div class="v" id="rFgrade">—</div><div class="u">N</div></div>
+<div class="res"><div class="k" data-ar="المقاومة الكلية" data-en="Total resistance">المقاومة الكلية</div><div class="v" id="rFres">—</div><div class="u">N</div></div>
+<div class="res"><div class="k" data-ar="القدرة المطلوبة" data-en="Required power">القدرة المطلوبة</div><div class="v" id="rPreq">—</div><div class="u">kW</div></div>
+<div class="res"><div class="k" data-ar="قوة الدفع المتاحة (مسقوفة بالجر)" data-en="Available drive force (traction-capped)">قوة الدفع المتاحة (مسقوفة بالجر)</div><div class="v" id="rFdrive">—</div><div class="u">N</div></div>
+<div class="res"><div class="k" data-ar="سقف الجر μ·f·mg·cosθ" data-en="Traction cap μ·f·mg·cosθ">سقف الجر μ·f·mg·cosθ</div><div class="v" id="rFcap">—</div><div class="u">N</div></div>
+<div class="res"><div class="k" data-ar="التسارع المتاح" data-en="Available acceleration">التسارع المتاح</div><div class="v" id="rAccel">—</div><div class="u">m/s²</div></div>
+<div class="res"><div class="k" data-ar="السرعة القصوى (حل P=F_res·v)" data-en="Top speed (solving P=F_res·v)">السرعة القصوى (حل P=F_res·v)</div><div class="v" id="rVmax">—</div><div class="u">km/h</div></div>
+<div class="res"><div class="k" data-ar="0–100 كم/س (تكامل مبسط موسوم)" data-en="0–100 km/h (labelled simplified integration)">0–100 كم/س (تكامل مبسط موسوم)</div><div class="v" id="r0100">—</div><div class="u">s</div></div>
+</div>
+<canvas class="chart" id="longPlot" role="img" aria-label="Required power and resistance versus speed plot"></canvas>
+<p class="note" data-ar="نموذج مبسط موسوم: قدرة ثابتة عند العجلات بلا تبديل تروس ولا منحنى عزم محرك ولا انتقال حمل أثناء التسارع ولا قصور دوّار؛ سقف الجر يستخدم كسر حمل ثابتاً. السرعة القصوى محلولة بتنصيف لمعادلة min(P/v, Fcap)=F_res(v) فهي مسقوفة بالجر أيضاً، وبحد بحث 500 m/s = 1800 km/h يُعلن صراحة إن تجاوزته. μ الجر هنا مستقل عن μ الكبح في القسم 2 — غيّر كلاً على حدة. قدرة مطلوبة سالبة تعني أن الجاذبية تتغلب على المقاومة ويلزم كبح/استرجاع طاقة (regen) لتثبيت السرعة. زمن 0–100 تكامل عددي بقدرة ثابتة وسقف جر، بلا تبديلات — تقدير تعليمي لا قياس أداء." data-en="Labelled simplified model: constant wheel power, no gear shifts, engine torque curve, acceleration load transfer or rotating inertia; traction cap uses a fixed load fraction. Top speed is solved by bisection of min(P/v, Fcap)=F_res(v), so it is traction-capped too, with a 500 m/s = 1800 km/h search bound stated explicitly if exceeded. Traction μ here is independent of braking μ in section 2 — change each separately. Negative required power means gravity beats resistance and braking/regeneration is needed to hold speed. The 0–100 time is a constant-power, traction-capped numerical integration with no shifts — an educational estimate, not a performance measurement.">نموذج مبسط موسوم: قدرة ثابتة عند العجلات بلا تبديل تروس ولا منحنى عزم محرك ولا انتقال حمل أثناء التسارع ولا قصور دوّار؛ سقف الجر يستخدم كسر حمل ثابتاً. السرعة القصوى محلولة بتنصيف لمعادلة min(P/v, Fcap)=F_res(v) فهي مسقوفة بالجر أيضاً، وبحد بحث 500 m/s = 1800 km/h يُعلن صراحة إن تجاوزته. μ الجر هنا مستقل عن μ الكبح في القسم 2. قدرة مطلوبة سالبة تعني لزوم كبح/استرجاع طاقة لتثبيت السرعة. زمن 0–100 تكامل عددي بقدرة ثابتة وسقف جر، بلا تبديلات — تقدير تعليمي لا قياس أداء.</p></section>
+
+<section class="card" id="braking"><h2><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 4v5M12 15v5M4 12h5M15 12h5"/></svg></span><span data-ar="2) الكبح وانتقال الحمل الطولي" data-en="2) Braking & longitudinal load transfer">2) الكبح وانتقال الحمل الطولي</span></h2>
+<p class="desc" data-ar="يستخدم كتلة القسم 1 للأحمال. مسافات رد فعل وكبح وتوقف، أحمال محاور ساكنة وديناميكية، وانحياز كبح أمامي مثالي." data-en="Uses section 1 mass for loads. Reaction, braking and stopping distances, static and dynamic axle loads, and ideal front brake bias.">يستخدم كتلة القسم 1 للأحمال. مسافات رد فعل وكبح وتوقف، أحمال محاور ساكنة وديناميكية، وانحياز كبح أمامي مثالي.</p>
+<div class="eq">a=μg · d_brake=v²/(2μg) · t_brake=v/(μg) · ΔW=m·a·h/L · bias_front=W_f,dyn/W</div>
+<div class="ctl">
+<div class="field"><label for="vBrake"><span data-ar="السرعة الابتدائية" data-en="Initial speed">السرعة الابتدائية</span> <span class="unit">km/h</span></label><input id="vBrake" type="number" step="any" value="100" inputmode="decimal"></div>
+<div class="field"><label for="muBrake"><span data-ar="معامل احتكاك الكبح μ" data-en="Braking friction μ">معامل احتكاك الكبح μ</span> <span class="unit">—</span></label><input id="muBrake" type="number" step="any" value="0.8" inputmode="decimal"></div>
+<div class="field"><label for="tReact"><span data-ar="زمن رد الفعل" data-en="Reaction time">زمن رد الفعل</span> <span class="unit">s</span></label><input id="tReact" type="number" step="any" value="1.0" inputmode="decimal"></div>
+<div class="field"><label for="wheelbase"><span data-ar="قاعدة العجلات L" data-en="Wheelbase L">قاعدة العجلات L</span> <span class="unit">m</span></label><input id="wheelbase" type="number" step="any" value="2.7" inputmode="decimal"></div>
+<div class="field"><label for="cgHeight"><span data-ar="ارتفاع مركز الثقل h" data-en="CG height h">ارتفاع مركز الثقل h</span> <span class="unit">m</span></label><input id="cgHeight" type="number" step="any" value="0.55" inputmode="decimal"></div>
+<div class="field"><label for="frontFrac"><span data-ar="كسر الوزن الأمامي الساكن" data-en="Static front weight fraction">كسر الوزن الأمامي الساكن</span> <span class="unit">—</span></label><input id="frontFrac" type="number" step="any" value="0.6" inputmode="decimal"></div>
+</div>
+<div class="warn" role="alert" id="brakeWarn"></div>
+<div class="results">
+<div class="res"><div class="k" data-ar="التباطؤ μg" data-en="Deceleration μg">التباطؤ μg</div><div class="v" id="rDecel">—</div><div class="u">m/s²</div></div>
+<div class="res"><div class="k" data-ar="مسافة الكبح" data-en="Braking distance">مسافة الكبح</div><div class="v" id="rBrakeDist">—</div><div class="u">m</div></div>
+<div class="res"><div class="k" data-ar="زمن الكبح" data-en="Braking time">زمن الكبح</div><div class="v" id="rBrakeTime">—</div><div class="u">s</div></div>
+<div class="res"><div class="k" data-ar="مسافة رد الفعل" data-en="Reaction distance">مسافة رد الفعل</div><div class="v" id="rReactDist">—</div><div class="u">m</div></div>
+<div class="res"><div class="k" data-ar="مسافة التوقف الكلية" data-en="Total stopping distance">مسافة التوقف الكلية</div><div class="v" id="rStopDist">—</div><div class="u">m</div></div>
+<div class="res"><div class="k" data-ar="انتقال الحمل ΔW" data-en="Load transfer ΔW">انتقال الحمل ΔW</div><div class="v" id="rTransfer">—</div><div class="u">N</div></div>
+<div class="res"><div class="k" data-ar="الحمل الأمامي الساكن" data-en="Static front axle load">الحمل الأمامي الساكن</div><div class="v" id="rWfStat">—</div><div class="u">N</div></div>
+<div class="res"><div class="k" data-ar="الحمل الخلفي الساكن" data-en="Static rear axle load">الحمل الخلفي الساكن</div><div class="v" id="rWrStat">—</div><div class="u">N</div></div>
+<div class="res"><div class="k" data-ar="الحمل الأمامي الديناميكي" data-en="Dynamic front axle load">الحمل الأمامي الديناميكي</div><div class="v" id="rWfDyn">—</div><div class="u">N</div></div>
+<div class="res"><div class="k" data-ar="الحمل الخلفي الديناميكي" data-en="Dynamic rear axle load">الحمل الخلفي الديناميكي</div><div class="v" id="rWrDyn">—</div><div class="u">N</div></div>
+<div class="res"><div class="k" data-ar="الأمامي الديناميكي %" data-en="Dynamic front %">الأمامي الديناميكي %</div><div class="v" id="rWfPct">—</div><div class="u">%</div></div>
+<div class="res"><div class="k" data-ar="الخلفي الديناميكي %" data-en="Dynamic rear %">الخلفي الديناميكي %</div><div class="v" id="rWrPct">—</div><div class="u">%</div></div>
+<div class="res"><div class="k" data-ar="انحياز الكبح الأمامي المثالي" data-en="Ideal front brake bias">انحياز الكبح الأمامي المثالي</div><div class="v" id="rBias">—</div><div class="u">%</div></div>
+</div>
+<p class="note" data-ar="نموذج مبسط موسوم: تباطؤ ثابت μg على سطح مستوٍ بلا زمن بناء ضغط كبح ولا ABS ولا مقاومة هواء/تدحرج أثناء الكبح ولا ميل. الانحياز المثالي يطابق كسر الحمل الديناميكي عند هذا التباطؤ فقط. إن صار الحمل الخلفي الديناميكي ≤0 فالنموذج ينهار فيزيائياً ويُحذَّر صراحة ويصير valid=false. μ الكبح هنا مستقل عن μ الجر في القسم 1، وμ&gt;1.5 غير واقعي لمعظم إطارات الطرق فيُحذَّر تنبيهاً." data-en="Labelled simplified model: constant μg deceleration on level ground, no brake pressure build-up, ABS, aero/rolling resistance during braking, or grade. Ideal bias matches the dynamic load fraction at this deceleration only. If dynamic rear load ≤ 0 the model breaks down physically, warns explicitly and valid=false. Braking μ here is independent of traction μ in section 1, and μ&gt;1.5 is unrealistic for most road tires so it soft-warns.">نموذج مبسط موسوم: تباطؤ ثابت μg على سطح مستوٍ بلا زمن بناء ضغط كبح ولا ABS ولا مقاومة هواء/تدحرج أثناء الكبح ولا ميل. الانحياز المثالي يطابق كسر الحمل الديناميكي عند هذا التباطؤ فقط. إن صار الحمل الخلفي الديناميكي ≤0 فالنموذج ينهار فيزيائياً ويُحذَّر صراحة ويصير valid=false. μ الكبح هنا مستقل عن μ الجر في القسم 1، وμ&gt;1.5 غير واقعي لمعظم إطارات الطرق.</p></section>
+
+<section class="card" id="cornering"><h2><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 20c8 0 14-6 14-14"/><path d="M14 4h5v5"/><circle cx="6" cy="18" r="2"/></svg></span><span data-ar="3) الانعطاف — نموذج الدراجة ونقص/فرط التوجيه" data-en="3) Cornering — bicycle model & understeer/oversteer">3) الانعطاف — نموذج الدراجة ونقص/فرط التوجيه</span></h2>
+<p class="desc" data-ar="كتلة وقاعدة عجلات هذا القسم مدخلان مستقلان (افتراضياً 1500 kg و2.7 m مطابقان للقسمين 1 و2، لكن تغييرهما هناك لا يغيّرهما هنا). يستخدم μ الكبح من القسم 2 لفحص حد الاحتكاك الجانبي. تدرّج توجيه، معدل انعراج، تسارع جانبي، نصف قطر، زوايا انزلاق، وسرعة مميزة/حرجة." data-en="This section mass and wheelbase are independent inputs (defaults 1500 kg and 2.7 m match sections 1 and 2, but changing them there does not change them here). Uses braking μ from section 2 for the lateral friction-limit check. Understeer gradient, yaw rate, lateral acceleration, radius, slip angles, and characteristic/critical speed.">كتلة وقاعدة عجلات هذا القسم مدخلان مستقلان (افتراضياً 1500 kg و2.7 m مطابقان للقسمين 1 و2، لكن تغييرهما هناك لا يغيّرهما هنا). يستخدم μ الكبح من القسم 2 لفحص حد الاحتكاك الجانبي. تدرّج توجيه، معدل انعراج، تسارع جانبي، نصف قطر، زوايا انزلاق، وسرعة مميزة/حرجة.</p>
+<div class="eq">b=L−a · Kus=W_f/C_f−W_r/C_r [rad/g] · r=v·δ/(L+Kus·v²/g) · a_y=v·r · R=v/r</div>
+<div class="ctl">
+<div class="field"><label for="cbL"><span data-ar="قاعدة العجلات L" data-en="Wheelbase L">قاعدة العجلات L</span> <span class="unit">m</span></label><input id="cbL" type="number" step="any" value="2.7" inputmode="decimal"></div>
+<div class="field"><label for="cbA"><span data-ar="a: مركز الثقل إلى المحور الأمامي" data-en="a: CG to front axle">a: مركز الثقل إلى المحور الأمامي</span> <span class="unit">m</span></label><input id="cbA" type="number" step="any" value="1.08" inputmode="decimal"></div>
+<div class="field"><label for="cbMass"><span data-ar="الكتلة m" data-en="Mass m">الكتلة m</span> <span class="unit">kg</span></label><input id="cbMass" type="number" step="any" value="1500" inputmode="decimal"></div>
+<div class="field"><label for="cf"><span data-ar="صلابة انعطاف المحور الأمامي Cf" data-en="Front axle cornering stiffness Cf">صلابة انعطاف المحور الأمامي Cf</span> <span class="unit">N/rad</span></label><input id="cf" type="number" step="any" value="60000" inputmode="decimal"></div>
+<div class="field"><label for="cr"><span data-ar="صلابة انعطاف المحور الخلفي Cr" data-en="Rear axle cornering stiffness Cr">صلابة انعطاف المحور الخلفي Cr</span> <span class="unit">N/rad</span></label><input id="cr" type="number" step="any" value="70000" inputmode="decimal"></div>
+<div class="field"><label for="cbSpeed"><span data-ar="السرعة" data-en="Speed">السرعة</span> <span class="unit">km/h</span></label><input id="cbSpeed" type="number" step="any" value="80" inputmode="decimal"></div>
+<div class="field"><label for="steer"><span data-ar="زاوية توجيه العجلات الأمامية δ" data-en="Front road-wheel steer angle δ">زاوية توجيه العجلات الأمامية δ</span> <span class="unit">°</span></label><input id="steer" type="number" step="any" value="3" inputmode="decimal"></div>
+</div>
+<div class="warn" role="alert" id="cornerWarn"></div>
+<div class="results">
+<div class="res"><div class="k" data-ar="b: مركز الثقل إلى المحور الخلفي" data-en="b: CG to rear axle">b: مركز الثقل إلى المحور الخلفي</div><div class="v" id="rCbB">—</div><div class="u">m</div></div>
+<div class="res"><div class="k" data-ar="Kus تدرّج نقص التوجيه" data-en="Kus understeer gradient">Kus تدرّج نقص التوجيه</div><div class="v" id="rKus">—</div><div class="u">°/g</div></div>
+<div class="res"><div class="k" data-ar="Kus بالراديان" data-en="Kus in radians">Kus بالراديان</div><div class="v" id="rKusRad">—</div><div class="u">rad/g</div></div>
+<div class="res"><div class="k" data-ar="حالة التوجيه/الاستقرار" data-en="Steering / stability state">حالة التوجيه/الاستقرار</div><div class="v" id="rStab">—</div><div class="u"></div></div>
+<div class="res"><div class="k" data-ar="معدل الانعراج r" data-en="Yaw rate r">معدل الانعراج r</div><div class="v" id="rYaw">—</div><div class="u">°/s</div></div>
+<div class="res"><div class="k" data-ar="التسارع الجانبي ay" data-en="Lateral acceleration ay">التسارع الجانبي ay</div><div class="v" id="rAy">—</div><div class="u">m/s²</div></div>
+<div class="res"><div class="k" data-ar="ay بوحدة g" data-en="ay in g">ay بوحدة g</div><div class="v" id="rAyG">—</div><div class="u">g</div></div>
+<div class="res"><div class="k" data-ar="نصف قطر الانعطاف R" data-en="Turn radius R">نصف قطر الانعطاف R</div><div class="v" id="rRadius">—</div><div class="u">m</div></div>
+<div class="res"><div class="k" data-ar="زاوية انزلاق أمامية αf" data-en="Front slip angle αf">زاوية انزلاق أمامية αf</div><div class="v" id="rAlphaF">—</div><div class="u">°</div></div>
+<div class="res"><div class="k" data-ar="زاوية انزلاق خلفية αr" data-en="Rear slip angle αr">زاوية انزلاق خلفية αr</div><div class="v" id="rAlphaR">—</div><div class="u">°</div></div>
+<div class="res"><div class="k" id="rVcharLabel" data-ar="السرعة المميزة (نقص توجيه)" data-en="Characteristic speed (understeer)">السرعة المميزة (نقص توجيه)</div><div class="v" id="rVchar">—</div><div class="u">km/h</div></div>
+<div class="res"><div class="k" data-ar="حد الاحتكاك الجانبي μg (μ من القسم 2)" data-en="Lateral friction limit μg (μ from section 2)">حد الاحتكاك الجانبي μg (μ من القسم 2)</div><div class="v" id="rAyLimit">—</div><div class="u">m/s²</div></div>
+</div>
+<canvas class="chart" id="cornerPlot" role="img" aria-label="Yaw rate versus speed plot"></canvas>
+<p class="note" data-ar="نموذج دراجة خطي مبسط موسوم: إطارات خطية بصلابة انعطاف ثابتة، زوايا صغيرة، حالة مستقرة، بلا انتقال حمل جانبي ولا امتثال توجيه/تعليق ولا تشبّع إطار. Kus&gt;0 نقص توجيه وسرعته المميزة √(gL/Kus)؛ Kus&lt;0 فرط توجيه وسرعته الحرجة √(−gL/Kus) وبعدها النموذج الخطي غير مستقر. إن تجاوز ay حد μg فالإطارات الحقيقية تتشبع قبل ذلك. اصطلاح الإشارة: δ موجبة = انعطاف يساراً وانعراج موجب؛ نصف القطر يُعرض مقداراً |R| مع اتجاهه. قرب الحرجة (مقام &lt;0.1L) أو |α|&gt;15° النموذج الخطي باطل وتُكبح نتائج الانعراج ويصير valid=false." data-en="Labelled simplified linear bicycle model: linear tires with constant cornering stiffness, small angles, steady state, no lateral load transfer, steering/suspension compliance or tire saturation. Kus&gt;0 is understeer with characteristic speed √(gL/Kus); Kus&lt;0 is oversteer with critical speed √(−gL/Kus), beyond which the linear model is unstable. If ay exceeds μg, real tires saturate before that. Sign convention: positive δ = left turn and positive yaw; radius is shown as magnitude |R| with its direction. Near-critical (denominator &lt;0.1L) or |α|&gt;15° the linear model is invalid, yaw results are suppressed and valid=false.">نموذج دراجة خطي مبسط موسوم: إطارات خطية بصلابة انعطاف ثابتة، زوايا صغيرة، حالة مستقرة، بلا انتقال حمل جانبي ولا امتثال توجيه/تعليق ولا تشبّع إطار. Kus&gt;0 نقص توجيه وسرعته المميزة √(gL/Kus)؛ Kus&lt;0 فرط توجيه وسرعته الحرجة √(−gL/Kus) وبعدها النموذج الخطي غير مستقر. إن تجاوز ay حد μg فالإطارات الحقيقية تتشبع قبل ذلك. اصطلاح الإشارة: δ موجبة = انعطاف يساراً وانعراج موجب؛ نصف القطر يُعرض مقداراً |R| مع اتجاهه. قرب الحرجة أو |α|&gt;15° النموذج الخطي باطل وتُكبح نتائج الانعراج ويصير valid=false.</p></section>
+
+<section class="card" id="tire"><h2><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/><path d="M12 3v6M12 15v6M3 12h6M15 12h6"/></svg></span><span data-ar="4) إطار Pacejka — صيغة سحرية مبسطة موسومة" data-en="4) Pacejka tire — labelled simplified Magic Formula">4) إطار Pacejka — صيغة سحرية مبسطة موسومة</span></h2>
+<p class="desc" data-ar="قوة جانبية مقابل زاوية انزلاق وقوة طولية مقابل نسبة انزلاق بنفس المنحنى المبسط، مع قمة عددية وانزلاق عند القمة." data-en="Lateral force versus slip angle and longitudinal force versus slip ratio from the same simplified curve, with numerically found peak and slip at peak.">قوة جانبية مقابل زاوية انزلاق وقوة طولية مقابل نسبة انزلاق بنفس المنحنى المبسط، مع قمة عددية وانزلاق عند القمة.</p>
+<div class="eq">F_y=D·F_z·sin(C·atan(Bα−E(Bα−atan(Bα)))) · α in rad · F_x: same curve with κ</div>
+<div class="ctl">
+<div class="field"><label for="pB"><span data-ar="معامل الصلابة B" data-en="Stiffness factor B">معامل الصلابة B</span> <span class="unit">—</span></label><input id="pB" type="number" step="any" value="10" inputmode="decimal"></div>
+<div class="field"><label for="pC"><span data-ar="معامل الشكل C" data-en="Shape factor C">معامل الشكل C</span> <span class="unit">—</span></label><input id="pC" type="number" step="any" value="1.3" inputmode="decimal"></div>
+<div class="field"><label for="pD"><span data-ar="معامل القمة D (مطبّع بـ Fz)" data-en="Peak factor D (normalised by Fz)">معامل القمة D (مطبّع بـ Fz)</span> <span class="unit">—</span></label><input id="pD" type="number" step="any" value="1.0" inputmode="decimal"></div>
+<div class="field"><label for="pE"><span data-ar="معامل الانحناء E" data-en="Curvature factor E">معامل الانحناء E</span> <span class="unit">—</span></label><input id="pE" type="number" step="any" value="-0.5" inputmode="decimal"></div>
+<div class="field"><label for="pFz"><span data-ar="الحمل العمودي Fz" data-en="Vertical load Fz">الحمل العمودي Fz</span> <span class="unit">N</span></label><input id="pFz" type="number" step="any" value="4000" inputmode="decimal"></div>
+<div class="field"><label for="pAlpha"><span data-ar="زاوية الانزلاق α" data-en="Slip angle α">زاوية الانزلاق α</span> <span class="unit">°</span></label><input id="pAlpha" type="number" step="any" value="4" inputmode="decimal"></div>
+<div class="field"><label for="pKappa"><span data-ar="نسبة الانزلاق الطولي κ" data-en="Longitudinal slip ratio κ">نسبة الانزلاق الطولي κ</span> <span class="unit">—</span></label><input id="pKappa" type="number" step="any" value="0.08" inputmode="decimal"></div>
+</div>
+<div class="warn" role="alert" id="tireWarn"></div>
+<div class="results">
+<div class="res"><div class="k" data-ar="القوة الجانبية Fy عند α" data-en="Lateral force Fy at α">القوة الجانبية Fy عند α</div><div class="v" id="rFy">—</div><div class="u">N</div></div>
+<div class="res"><div class="k" data-ar="Fy/Fz" data-en="Fy/Fz">Fy/Fz</div><div class="v" id="rFyNorm">—</div><div class="u">—</div></div>
+<div class="res"><div class="k" data-ar="القوة الطولية Fx عند κ (نفس المنحنى، موسوم)" data-en="Longitudinal force Fx at κ (same curve, labelled)">القوة الطولية Fx عند κ (نفس المنحنى، موسوم)</div><div class="v" id="rFx">—</div><div class="u">N</div></div>
+<div class="res"><div class="k" data-ar="قمة Fy العددية (α من 0 إلى 25°)" data-en="Numerical peak Fy (α 0 to 25°)">قمة Fy العددية (α من 0 إلى 25°)</div><div class="v" id="rFyPeak">—</div><div class="u">N</div></div>
+<div class="res"><div class="k" data-ar="زاوية الانزلاق عند القمة" data-en="Slip angle at peak">زاوية الانزلاق عند القمة</div><div class="v" id="rAlphaPeak">—</div><div class="u">°</div></div>
+<div class="res"><div class="k" data-ar="صلابة الانعطاف الابتدائية BCD·Fz" data-en="Initial cornering stiffness BCD·Fz">صلابة الانعطاف الابتدائية BCD·Fz</div><div class="v" id="rTireStiff">—</div><div class="u">N/rad</div></div>
+</div>
+<canvas class="chart" id="tirePlot" role="img" aria-label="Pacejka lateral force versus slip angle plot"></canvas>
+<p class="note" data-ar="نموذج Pacejka مبسط موسوم صراحة: معاملات B/C/D/E ثابتة لا تعتمد على الحمل أو الضغط أو الكامبر أو الحرارة، وD مطبّعة بـFz، ونفس المنحنى للطولي والجانبي بلا انزلاق مركّب (combined slip). الصيغة الحقيقية MF-Tyre أعقد بكثير وبمعاملات مقاسة على إطار محدد. نطاقات نموذجية: B≈5–20، C≈1–2، D≈0.7–1.5، E≤1؛ خارجها يُحذَّر. D تعني μ ضمنية تقريبية ≈ قمة Fy/Fz، وهي مستقلة عن μ الكبح في القسم 2 ولا تُفرض مساواتهما. Fz هنا منفصلة عن كتلة القسم 1 وعن ربع سيارة القسم 5. اصطلاح الإشارة: κ موجبة دفع وسالبة كبح، وإشارة α تحدد اتجاه القوة الجانبية." data-en="Explicitly labelled simplified Pacejka model: fixed B/C/D/E independent of load, pressure, camber or temperature, D normalised by Fz, and the same curve longitudinally and laterally with no combined slip. The real MF-Tyre formula is far more complex with coefficients measured on a specific tire. Typical ranges: B≈5–20, C≈1–2, D≈0.7–1.5, E≤1; outside them it warns. D implies an approximate μ ≈ peak Fy/Fz, independent of braking μ in section 2; equality is not enforced. Fz here is decoupled from section 1 mass and the section 5 quarter-car. Sign convention: positive κ is driving, negative is braking, and α sign sets lateral-force direction.">نموذج Pacejka مبسط موسوم صراحة: معاملات B/C/D/E ثابتة لا تعتمد على الحمل أو الضغط أو الكامبر أو الحرارة، وD مطبّعة بـFz، ونفس المنحنى للطولي والجانبي بلا انزلاق مركّب (combined slip). الصيغة الحقيقية MF-Tyre أعقد بكثير وبمعاملات مقاسة على إطار محدد. نطاقات نموذجية: B≈5–20، C≈1–2، D≈0.7–1.5، E≤1؛ خارجها يُحذَّر. D تعني μ ضمنية ≈ قمة Fy/Fz مستقلة عن μ الكبح في القسم 2. Fz منفصلة عن كتلة القسم 1 وربع سيارة القسم 5. κ موجبة دفع وسالبة كبح.</p></section>
+
+<section class="card" id="suspension"><h2><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 3h14M12 3l-4 3 8 3-8 3 4 3"/><circle cx="12" cy="19" r="3"/></svg></span><span data-ar="5) تعليق ربع سيارة — درجتا حرية" data-en="5) Quarter-car suspension — two degrees of freedom">5) تعليق ربع سيارة — درجتا حرية</span></h2>
+<p class="desc" data-ar="ترددات طبيعية غير مخمّدة من القيم الذاتية، نسبة تخميد جسم تقريبية موسومة، نفاذية تقريبية، واستجابة درجة طريق بمحاكاة RK4." data-en="Undamped natural frequencies from eigenvalues, labelled approximate body damping ratio, approximate transmissibility, and RK4 road-step response.">ترددات طبيعية غير مخمّدة من القيم الذاتية، نسبة تخميد جسم تقريبية موسومة، نفاذية تقريبية، واستجابة درجة طريق بمحاكاة RK4.</p>
+<div class="eq">M=diag(m_s,m_u) · K=[[k_s,−k_s],[−k_s,k_s+k_t]] · ζ≈c_s/(2√(k_s·m_s)) · δ_static=m_s·g/k_s</div>
+<div class="ctl">
+<div class="field"><label for="ms"><span data-ar="الكتلة المعلّقة ms" data-en="Sprung mass ms">الكتلة المعلّقة ms</span> <span class="unit">kg</span></label><input id="ms" type="number" step="any" value="300" inputmode="decimal"></div>
+<div class="field"><label for="muQ"><span data-ar="الكتلة غير المعلّقة mu" data-en="Unsprung mass mu">الكتلة غير المعلّقة mu</span> <span class="unit">kg</span></label><input id="muQ" type="number" step="any" value="40" inputmode="decimal"></div>
+<div class="field"><label for="ks"><span data-ar="صلابة النابض ks" data-en="Spring stiffness ks">صلابة النابض ks</span> <span class="unit">N/m</span></label><input id="ks" type="number" step="any" value="20000" inputmode="decimal"></div>
+<div class="field"><label for="cs"><span data-ar="معامل المخمّد cs" data-en="Damper coefficient cs">معامل المخمّد cs</span> <span class="unit">N·s/m</span></label><input id="cs" type="number" step="any" value="1500" inputmode="decimal"></div>
+<div class="field"><label for="kt"><span data-ar="صلابة الإطار kt" data-en="Tire stiffness kt">صلابة الإطار kt</span> <span class="unit">N/m</span></label><input id="kt" type="number" step="any" value="200000" inputmode="decimal"></div>
+<div class="field"><label for="excFreq"><span data-ar="تردد الإثارة" data-en="Excitation frequency">تردد الإثارة</span> <span class="unit">Hz</span></label><input id="excFreq" type="number" step="any" value="1.2" inputmode="decimal"></div>
+<div class="field"><label for="roadAmp"><span data-ar="سعة درجة الطريق" data-en="Road step amplitude">سعة درجة الطريق</span> <span class="unit">m</span></label><input id="roadAmp" type="number" step="any" value="0.05" inputmode="decimal"></div>
+</div>
+<div class="warn" role="alert" id="suspWarn"></div>
+<div class="results">
+<div class="res"><div class="k" data-ar="f1 تردد الجسم (قيمة ذاتية)" data-en="f1 body frequency (eigenvalue)">f1 تردد الجسم (قيمة ذاتية)</div><div class="v" id="rBodyF">—</div><div class="u">Hz</div></div>
+<div class="res"><div class="k" data-ar="f2 تردد قفز العجلة (قيمة ذاتية)" data-en="f2 wheel-hop frequency (eigenvalue)">f2 تردد قفز العجلة (قيمة ذاتية)</div><div class="v" id="rHopF">—</div><div class="u">Hz</div></div>
+<div class="res"><div class="k" data-ar="ζ الجسم التقريبية (موسومة)" data-en="Approx. body ζ (labelled)">ζ الجسم التقريبية (موسومة)</div><div class="v" id="rBodyZeta">—</div><div class="u">—</div></div>
+<div class="res"><div class="k" data-ar="الانحراف الساكن ms·g/ks" data-en="Static deflection ms·g/ks">الانحراف الساكن ms·g/ks</div><div class="v" id="rStaticDefl">—</div><div class="u">mm</div></div>
+<div class="res"><div class="k" data-ar="تردد قفز العجلة التقريبي √((ks+kt)/mu)/2π" data-en="Approx. wheel-hop √((ks+kt)/mu)/2π">تردد قفز العجلة التقريبي √((ks+kt)/mu)/2π</div><div class="v" id="rHopApprox">—</div><div class="u">Hz</div></div>
+<div class="res"><div class="k" data-ar="نفاذية تقريبية SDOF عند تردد الإثارة (موسومة)" data-en="Approx. SDOF transmissibility at excitation freq. (labelled)">نفاذية تقريبية SDOF عند تردد الإثارة (موسومة)</div><div class="v" id="rTrans">—</div><div class="u">—</div></div>
+<div class="res"><div class="k" data-ar="أقصى تسارع جسم لدرجة الطريق (RK4، نافذة 3 s)" data-en="Max body accel. for road step (RK4, 3 s window)">أقصى تسارع جسم لدرجة الطريق (RK4، نافذة 3 s)</div><div class="v" id="rMaxBodyAcc">—</div><div class="u">m/s²</div></div>
+<div class="res"><div class="k" data-ar="أقصى إزاحة جسم لدرجة الطريق (RK4، نافذة 3 s)" data-en="Max body displacement for road step (RK4, 3 s window)">أقصى إزاحة جسم لدرجة الطريق (RK4، نافذة 3 s)</div><div class="v" id="rMaxBodyDisp">—</div><div class="u">mm</div></div>
+</div>
+<canvas class="chart" id="suspPlot" role="img" aria-label="Quarter-car road step response plot"></canvas>
+<p class="note" data-ar="نموذج ربع سيارة خطي مبسط موسوم: نابض ومخمّد وإطار خطيون، بلا مصدّات (bump stops) ولا تخميد إطار ولا حركة ميل/ترنّح (pitch/roll) ولا عدم خطية مخمّد. الترددات قيم ذاتية غير مخمّدة دقيقة للنموذج؛ ζ والنفاذية تقريبا SDOF موسومان. استجابة درجة الطريق محاكاة RK4 على نافذة 3 s من التوازن الساكن بخطوة تراعي التردد والمخمّد معاً؛ إن تطلّبت خطوات فوق السقف تُمسح قمم الدرجة ويُحذَّر بدل رقم صامت خاطئ. ms/mu هنا منفصلتان عن كتلة القسم 1 وعن Fz الإطار في القسم 4." data-en="Labelled simplified linear quarter-car model: linear spring, damper and tire, no bump stops, tire damping, pitch/roll, or damper nonlinearity. Frequencies are exact undamped eigenvalues of the model; ζ and transmissibility are labelled SDOF approximations. Road-step response is RK4 over a 3 s window from static equilibrium with a step respecting both frequency and damper rate; if it would need steps above the cap, step peaks are cleared with a warning instead of a silently wrong number. ms/mu here are decoupled from section 1 mass and section 4 tire Fz.">نموذج ربع سيارة خطي مبسط موسوم: نابض ومخمّد وإطار خطيون، بلا مصدّات (bump stops) ولا تخميد إطار ولا حركة ميل/ترنّح (pitch/roll) ولا عدم خطية مخمّد. الترددات قيم ذاتية غير مخمّدة دقيقة للنموذج؛ ζ والنفاذية تقريبا SDOF موسومان. استجابة درجة الطريق محاكاة RK4 على نافذة 3 s من التوازن الساكن بخطوة تراعي التردد والمخمّد؛ إن تطلّبت خطوات فوق السقف تُمسح القمم ويُحذَّر. ms/mu منفصلتان عن كتلة القسم 1 وFz القسم 4.</p></section>
+
+<section class="card" id="drivetrain"><h2><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="8" cy="12" r="4"/><circle cx="17" cy="12" r="3"/><path d="M8 8V5M8 19v-3M4 12H2M20 12h2"/></svg></span><span data-ar="6) منظومة الدفع — عزم وتروس وقابلية صعود" data-en="6) Drivetrain — torque, gearing & gradeability">6) منظومة الدفع — عزم وتروس وقابلية صعود</span></h2>
+<p class="desc" data-ar="يستخدم كتلة وCrr القسم 1 لقابلية الصعود. عزم وقوة عند العجلة، سرعة مركبة عند دورات المحرك، ودورات عند 100 كم/س بنفس الترس." data-en="Uses section 1 mass and Crr for gradeability. Wheel torque and force, vehicle speed at engine rpm, and rpm at 100 km/h in the same gear.">يستخدم كتلة وCrr القسم 1 لقابلية الصعود. عزم وقوة عند العجلة، سرعة مركبة عند دورات المحرك، ودورات عند 100 كم/س بنفس الترس.</p>
+<div class="eq">T_wheel=T_e·i_gear·i_final·η · F=T_wheel/r · v=(2πN/60)/(i_gear·i_final)·r · gradeability≈asin((F−F_rr)/(mg))</div>
+<div class="ctl">
+<div class="field"><label for="engTorque"><span data-ar="عزم المحرك" data-en="Engine torque">عزم المحرك</span> <span class="unit">N·m</span></label><input id="engTorque" type="number" step="any" value="250" inputmode="decimal"></div>
+<div class="field"><label for="engRpm"><span data-ar="دورات المحرك" data-en="Engine speed">دورات المحرك</span> <span class="unit">rpm</span></label><input id="engRpm" type="number" step="any" value="4000" inputmode="decimal"></div>
+<div class="field"><label for="gearRatio"><span data-ar="نسبة الترس" data-en="Gear ratio">نسبة الترس</span> <span class="unit">—</span></label><input id="gearRatio" type="number" step="any" value="3.5" inputmode="decimal"></div>
+<div class="field"><label for="finalDrive"><span data-ar="نسبة التخفيض النهائي" data-en="Final drive ratio">نسبة التخفيض النهائي</span> <span class="unit">—</span></label><input id="finalDrive" type="number" step="any" value="3.9" inputmode="decimal"></div>
+<div class="field"><label for="eff"><span data-ar="كفاءة منظومة الدفع η" data-en="Drivetrain efficiency η">كفاءة منظومة الدفع η</span> <span class="unit">—</span></label><input id="eff" type="number" step="any" value="0.92" inputmode="decimal"></div>
+<div class="field"><label for="wheelRadius"><span data-ar="نصف قطر العجلة الفعّال" data-en="Effective wheel radius">نصف قطر العجلة الفعّال</span> <span class="unit">m</span></label><input id="wheelRadius" type="number" step="any" value="0.32" inputmode="decimal"></div>
+</div>
+<div class="warn" role="alert" id="driveWarn"></div>
+<div class="results">
+<div class="res"><div class="k" data-ar="عزم العجلة" data-en="Wheel torque">عزم العجلة</div><div class="v" id="rWheelTorque">—</div><div class="u">N·m</div></div>
+<div class="res"><div class="k" data-ar="قوة الجر" data-en="Tractive force">قوة الجر</div><div class="v" id="rTractive">—</div><div class="u">N</div></div>
+<div class="res"><div class="k" data-ar="سرعة المركبة عند هذه الدورات" data-en="Vehicle speed at this rpm">سرعة المركبة عند هذه الدورات</div><div class="v" id="rDriveSpeed">—</div><div class="u">km/h</div></div>
+<div class="res"><div class="k" data-ar="قدرة المحرك T·ω" data-en="Engine power T·ω">قدرة المحرك T·ω</div><div class="v" id="rEngPower">—</div><div class="u">kW</div></div>
+<div class="res"><div class="k" data-ar="قابلية الصعود التقريبية (موسومة)" data-en="Approx. gradeability (labelled)">قابلية الصعود التقريبية (موسومة)</div><div class="v" id="rGradeability">—</div><div class="u">°</div></div>
+<div class="res"><div class="k" data-ar="قابلية الصعود كنسبة ميل" data-en="Gradeability as grade %">قابلية الصعود كنسبة ميل</div><div class="v" id="rGradePct">—</div><div class="u">%</div></div>
+<div class="res"><div class="k" data-ar="دورات المحرك عند 100 كم/س بهذا الترس" data-en="Engine rpm at 100 km/h in this gear">دورات المحرك عند 100 كم/س بهذا الترس</div><div class="v" id="rRpm100">—</div><div class="u">rpm</div></div>
+</div>
+<p class="note" data-ar="نموذج مبسط موسوم: عزم ثابت عند نقطة تشغيل واحدة، كفاءة ثابتة، بلا انزلاق قابض/محول عزم ولا حد جر إطاري في قابلية الصعود (قد تتجاوز حد الاحتكاك الحقيقي) ولا مقاومة هواء في الصعود. قارن قوة الجر بسقف جر القسم 1. إن كانت قابلية الصعود غير معرّفة ((F−Frr)/(mg) خارج [−1,1] أو عند ±90° حيث نسبة الميل غير معرّفة) يصير valid=false رغم سلامة المدخلات، لأن نتيجة أساسية غير معرّفة." data-en="Labelled simplified model: constant torque at one operating point, constant efficiency, no clutch/torque-converter slip, no tire traction limit in gradeability (it may exceed the real friction limit), and no aero resistance on the grade. Compare tractive force with the section 1 traction cap. If gradeability is undefined ((F−Frr)/(mg) outside [−1,1], or at ±90° where grade % is undefined) valid=false even though inputs are valid, because a core result is undefined.">نموذج مبسط موسوم: عزم ثابت عند نقطة تشغيل واحدة، كفاءة ثابتة، بلا انزلاق قابض/محول عزم ولا حد جر إطاري في قابلية الصعود (قد تتجاوز حد الاحتكاك الحقيقي) ولا مقاومة هواء في الصعود. قارن قوة الجر بسقف جر القسم 1. إن كانت قابلية الصعود غير معرّفة يصير valid=false رغم سلامة المدخلات، لأن نتيجة أساسية غير معرّفة.</p></section>
+
+<section class="card" id="csv"><h2><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 4h16v16H4zM4 9h16M9 9v11M15 9v11"/></svg></span><span data-ar="7) تحليل أثر سرعة CSV حقيقي" data-en="7) Real CSV speed-trace analysis">7) تحليل أثر سرعة CSV حقيقي</span></h2>
+<p class="desc" data-ar="مسافة ومدة وسرعات وتسارعات وتوقفات وتغيّر طاقة حركة من أثر سرعة تدخله أنت، بتحقق صارم." data-en="Distance, duration, speeds, accelerations, stops and kinetic-energy change from a speed trace you supply, strictly validated.">مسافة ومدة وسرعات وتسارعات وتوقفات وتغيّر طاقة حركة من أثر سرعة تدخله أنت، بتحقق صارم.</p>
+<p class="note" data-ar="الصق أو ارفع CSV بعمودين: زمن (s) وسرعة (km/h). تحقق صارم: زمن متزايد تماماً، سرعة غير سالبة، قيم منتهية بلا فيض أو فيض مشتق، اقتباس سليم، عمودان بالضبط، حد أقصى 20000 صف. تغيّر طاقة الحركة يستخدم كتلة القسم 1. بيانات CSV الخام تبقى على جهازك ولا تُرسل لأي خادم، وإجابات صابونة المحلية الحاملة مجاميع حية لا تُرسل في سجل المحادثة إلى الخادم." data-en="Paste or upload a two-column CSV: time (s) and speed (km/h). Strict validation: strictly increasing time, non-negative speed, finite values with no overflow or derived overflow, well-formed quoting, exactly two columns, max 20000 rows. Kinetic-energy change uses section 1 mass. Raw CSV data stays on your device and is never sent to any server, and local Sabouna answers carrying live aggregates are not sent in the chat history to the server.">الصق أو ارفع CSV بعمودين: زمن (s) وسرعة (km/h). تحقق صارم: زمن متزايد تماماً، سرعة غير سالبة، قيم منتهية بلا فيض أو فيض مشتق، اقتباس سليم، عمودان بالضبط، حد أقصى 20000 صف. تغيّر طاقة الحركة يستخدم كتلة القسم 1. بيانات CSV الخام تبقى على جهازك ولا تُرسل لأي خادم، وإجابات صابونة المحلية الحاملة مجاميع حية لا تُرسل في سجل المحادثة إلى الخادم.</p>
+<div class="ctl"><div class="field"><label for="csvFile"><span data-ar="رفع ملف CSV" data-en="Upload CSV file">رفع ملف CSV</span></label><input id="csvFile" type="file" accept=".csv,text/csv,text/plain"></div></div>
+<div class="field"><label for="csvText"><span data-ar="أو الصق البيانات هنا" data-en="Or paste data here">أو الصق البيانات هنا</span></label><textarea id="csvText" spellcheck="false" placeholder="time,speed_kmh&#10;0,0&#10;1,18&#10;2,36"></textarea></div>
+<div class="btnRow"><button type="button" id="csvAnalyze" data-ar="حلّل البيانات" data-en="Analyse data">حلّل البيانات</button>
+<button type="button" id="csvSample" data-ar="عيّنة اصطناعية موسومة" data-en="Labelled synthetic sample">عيّنة اصطناعية موسومة</button>
+<button type="button" id="csvClear" data-ar="مسح" data-en="Clear">مسح</button></div>
+<div class="warn" role="alert" id="csvWarn"></div><div id="csvTag" class="note" hidden></div>
+<div class="results">
+<div class="res"><div class="k" data-ar="عدد العيّنات" data-en="Samples">عدد العيّنات</div><div class="v" id="rCsvN">—</div><div class="u"></div></div>
+<div class="res"><div class="k" data-ar="المدة" data-en="Duration">المدة</div><div class="v" id="rCsvDur">—</div><div class="u">s</div></div>
+<div class="res"><div class="k" data-ar="المسافة (شبه منحرف)" data-en="Distance (trapezoidal)">المسافة (شبه منحرف)</div><div class="v" id="rCsvDist">—</div><div class="u">m</div></div>
+<div class="res"><div class="k" data-ar="متوسط السرعة الزمني" data-en="Time-mean speed">متوسط السرعة الزمني</div><div class="v" id="rCsvMean">—</div><div class="u">km/h</div></div>
+<div class="res"><div class="k" data-ar="أقصى سرعة" data-en="Max speed">أقصى سرعة</div><div class="v" id="rCsvMax">—</div><div class="u">km/h</div></div>
+<div class="res"><div class="k" data-ar="أقصى تسارع موقّع (فروق منتهية، سالب إن لم يوجد تسارع)" data-en="Max signed acceleration (finite differences, negative if never accelerating)">أقصى تسارع موقّع (فروق منتهية، سالب إن لم يوجد تسارع)</div><div class="v" id="rCsvAcc">—</div><div class="u">m/s²</div></div>
+<div class="res"><div class="k" data-ar="أقصى تباطؤ كمقدار موجب (فروق منتهية)" data-en="Max deceleration as positive magnitude (finite differences)">أقصى تباطؤ كمقدار موجب (فروق منتهية)</div><div class="v" id="rCsvDec">—</div><div class="u">m/s²</div></div>
+<div class="res"><div class="k" data-ar="عدد التوقفات (&lt;0.5 بعد &gt;5 كم/س)" data-en="Stops (&lt;0.5 after &gt;5 km/h)">عدد التوقفات (&lt;0.5 بعد &gt;5 كم/س)</div><div class="v" id="rCsvStops">—</div><div class="u"></div></div>
+<div class="res"><div class="k" data-ar="تغيّر طاقة الحركة ½m(v²نهاية−v²بداية)" data-en="Kinetic-energy change ½m(v²end−v²start)">تغيّر طاقة الحركة ½m(v²نهاية−v²بداية)</div><div class="v" id="rCsvKE">—</div><div class="u">kJ</div></div>
+</div>
+<canvas class="chart" id="csvPlot" role="img" aria-label="CSV speed trace plot"></canvas>
+<p class="note" data-ar="المسافة تكامل شبه منحرف للسرعة. التسارع/التباطؤ الأقصيان من فروق منتهية بين عيّنات متتالية وحساسان جداً لضوضاء القياس وفاصل العيّنات — رشّح بياناتك قبل تفسيرهما. التوقف يُحسب مرة لكل نوبة نزول تحت 0.5 كم/س بعد تجاوز 5 كم/س." data-en="Distance is the trapezoidal integral of speed. Max acceleration/deceleration come from finite differences between consecutive samples and are very sensitive to measurement noise and sample interval — filter your data before interpreting them. A stop counts once per episode of dropping below 0.5 km/h after exceeding 5 km/h.">المسافة تكامل شبه منحرف للسرعة. التسارع/التباطؤ الأقصيان من فروق منتهية بين عيّنات متتالية وحساسان جداً لضوضاء القياس وفاصل العيّنات — رشّح بياناتك قبل تفسيرهما. التوقف يُحسب مرة لكل نوبة نزول تحت 0.5 كم/س بعد تجاوز 5 كم/س.</p></section>
+
+<section class="card" id="theory"><h2><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 5a2 2 0 0 1 2-2h14v16H6a2 2 0 0 0-2 2zM4 19a2 2 0 0 1 2-2h14"/></svg></span><span data-ar="النظرية والمراجع وحدود النموذج" data-en="Theory, references & model limits">النظرية والمراجع وحدود النموذج</span></h2>
+<p class="desc" data-ar="معادلات ومراجع علمية وحدود كل نموذج موثقة داخل المختبر. ثابت الجاذبية المستخدم g=9.81 m/s²." data-en="Equations, scientific references and documented limits for every model in the lab. Gravity constant used: g=9.81 m/s².">معادلات ومراجع علمية وحدود كل نموذج موثقة داخل المختبر. ثابت الجاذبية المستخدم g=9.81 m/s².</p>
+<div class="eq">F_res=½ρC_dAv²+C_rr·mg·cosθ+mg·sinθ · Kus=W_f/C_f−W_r/C_r · F_y=D·F_z·sin(C·atan(Bα−E(Bα−atan(Bα))))</div>
+<div class="tblWrap"><table><thead><tr><th scope="col" data-ar="الموضوع" data-en="Topic">الموضوع</th><th scope="col" data-ar="المعادلة/المرجع" data-en="Equation / reference">المعادلة/المرجع</th><th scope="col" data-ar="حدود النموذج" data-en="Model limits">حدود النموذج</th></tr></thead><tbody>
+<tr><td data-ar="أداء طولي وكبح" data-en="Longitudinal & braking">أداء طولي وكبح</td><td>Gillespie, Fundamentals of Vehicle Dynamics, SAE</td><td data-ar="قدرة ثابتة، بلا تروس/منحنى عزم؛ كبح μg ثابت بلا ABS" data-en="Constant power, no gears/torque curve; constant μg braking, no ABS">قدرة ثابتة، بلا تروس/منحنى عزم؛ كبح μg ثابت بلا ABS</td></tr>
+<tr><td data-ar="انعطاف ونقص توجيه" data-en="Cornering & understeer">انعطاف ونقص توجيه</td><td>Milliken &amp; Milliken, Race Car Vehicle Dynamics, SAE</td><td data-ar="نموذج دراجة خطي، إطارات خطية، حالة مستقرة" data-en="Linear bicycle model, linear tires, steady state">نموذج دراجة خطي، إطارات خطية، حالة مستقرة</td></tr>
+<tr><td data-ar="إطار Pacejka" data-en="Pacejka tire">إطار Pacejka</td><td>Pacejka, Tire and Vehicle Dynamics, Butterworth-Heinemann</td><td data-ar="مبسط موسوم: معاملات ثابتة، بلا انزلاق مركّب/كامبر/ضغط" data-en="Labelled simplified: fixed coefficients, no combined slip/camber/pressure">مبسط موسوم: معاملات ثابتة، بلا انزلاق مركّب/كامبر/ضغط</td></tr>
+<tr><td data-ar="تعليق ربع سيارة ومنظومة دفع" data-en="Quarter-car & drivetrain">تعليق ربع سيارة ومنظومة دفع</td><td>Wong, Theory of Ground Vehicles, Wiley</td><td data-ar="خطي بلا مصدّات/ميل؛ عزم وكفاءة ثابتان عند نقطة واحدة" data-en="Linear, no bump stops/pitch; constant torque/efficiency at one point">خطي بلا مصدّات/ميل؛ عزم وكفاءة ثابتان عند نقطة واحدة</td></tr>
+<tr><td data-ar="أثر سرعة CSV" data-en="CSV speed trace">أثر سرعة CSV</td><td data-ar="تكامل شبه منحرف وفروق منتهية" data-en="Trapezoidal integration & finite differences">تكامل شبه منحرف وفروق منتهية</td><td data-ar="تسارعات حساسة للضوضاء؛ بيانات المستخدم محلية فقط" data-en="Accelerations noise-sensitive; user data local only">تسارعات حساسة للضوضاء؛ بيانات المستخدم محلية فقط</td></tr>
+</tbody></table></div>
+<p class="note" data-ar="تعليمي فقط — ليس تصميم مركبة ولا اعتماد سلامة ولا بديلاً عن اختبار مركبة حقيقي أو محاكاة متعددة الأجسام معتمدة. كل نموذج مبسط موسوم في قسمه." data-en="Educational only — not vehicle design, safety certification, or a substitute for real vehicle testing or validated multibody simulation. Every simplified model is labelled in its section.">تعليمي فقط — ليس تصميم مركبة ولا اعتماد سلامة ولا بديلاً عن اختبار مركبة حقيقي أو محاكاة متعددة الأجسام معتمدة. كل نموذج مبسط موسوم في قسمه.</p></section>
+
+<footer><p class="big"><span data-ar="المطور مرتضى / Developer Mortada" data-en="Developer Mortada / المطور مرتضى">المطور مرتضى / Developer Mortada</span> · Developer: MURTAZA</p>
+<p><a href="https://murtaza-omr.github.io/murtaza-engineering-labs/" data-ar="المنصة الموحدة" data-en="Unified labs platform">المنصة الموحدة</a> · <a href="https://murtaza-omr.github.io/" data-ar="منصة المطور مرتضى" data-en="Mortada Platform">منصة المطور مرتضى</a> · <a href="https://github.com/Murtaza-omr/lab-vehicle-dynamics" data-ar="المستودع" data-en="Repository">المستودع</a></p>
+<p><span data-ar="تواصل:" data-en="Contact:">تواصل:</span> <a href="https://instagram.com/hd34">Instagram @hd34</a> · <a href="tel:+17633422732">+17633422732</a> · <a href="tel:+447576061496">+447576061496</a></p>
+<p data-ar="تعليمي فقط — نماذج مبسطة موسومة، لا قياسات حقيقية مدّعاة." data-en="Educational only — labelled simplified models, no real measurements claimed.">تعليمي فقط — نماذج مبسطة موسومة، لا قياسات حقيقية مدّعاة.</p></footer>
+</main>
+<button type="button" id="sabBtn" aria-expanded="false" aria-controls="sabPanel" aria-label="صابونة AI"><span class="eyes" aria-hidden="true"><span class="eye"><span class="pupil"></span></span><span class="eye"><span class="pupil"></span></span></span></button>
+<div id="sabPanel" role="dialog" aria-label="صابونة AI">
+<div id="sabHead"><span data-ar="صابونة AI" data-en="Sabouna AI">صابونة AI</span><button type="button" id="sabClose" aria-label="إغلاق / Close">×</button></div>
+<div id="sabQuick"></div>
+<div id="sabMsgs" aria-live="polite" tabindex="0" role="region" data-ar-label="رسائل صابونة AI" data-en-label="Sabouna AI messages" aria-label="رسائل صابونة AI"></div>
+<form id="sabForm"><input id="sabInput" type="text" autocomplete="off" maxlength="2000" aria-label="اسأل صابونة AI" placeholder="اسأل صابونة…"><button type="submit" id="sabSend" data-ar="إرسال" data-en="Send">إرسال</button></form>
+</div>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const G=9.81;
+let lang="ar";
+const S={};
+const fmt=(v,d=4)=>{if(v===null||v===undefined||!Number.isFinite(v))return "—";if(v!==0&&(Math.abs(v)>=1e6||Math.abs(v)<1e-4))return v.toExponential(3);return Number(v.toPrecision(d)).toString();};
+const num=id=>{const v=parseFloat($(id).value);return Number.isFinite(v)?v:NaN;};
+const logEntries=[];
+function renderLog(){const ul=$("eventLog");if(!ul)return;ul.innerHTML="";
+ for(const e of logEntries){const li=document.createElement("li");const time=document.createElement("time");
+  time.textContent=e.t.toLocaleTimeString(lang==="ar"?"ar-IQ-u-nu-latn":"en-GB",{hour12:false});
+  li.appendChild(time);li.appendChild(document.createTextNode(" — "+(lang==="ar"?e.ar:e.en)));ul.appendChild(li);}}
+function logEv(ar,en){logEntries.unshift({ar,en,t:new Date()});while(logEntries.length>30)logEntries.pop();renderLog();}
+function setKpi(id,val){const el=$(id);if(!el)return;const s=typeof val==="string"?val:fmt(val);if(el.textContent!==s){el.textContent=s;const card=el.closest(".kpi");if(card){card.classList.remove("changed");void card.offsetWidth;card.classList.add("changed");}}}
+function setRes(id,val){const el=$(id);if(!el)return;const t=typeof val==="string"?val:fmt(val);if(el.textContent!==t)el.textContent=t;}
+function clearIds(ids){ids.forEach(id=>{setRes(id,"—");setKpi(id,"—");});}
+function clearPlot(id){const cv=$(id);if(cv)plot(cv,[{pts:[]}],{});}
+function warnPair(id,pair){const el=$(id);const t=pair?(lang==="ar"?pair[0]:pair[1]):"";if(el.textContent!==t)el.textContent=t;}
+// ---------- canvas plot (axes labels kept inside, RTL-safe) ----------
+function plot(cv,series,opts){
+ opts=opts||{};const dpr=Math.min(window.devicePixelRatio||1,1.5);
+ const W=cv.clientWidth||600,H=cv.clientHeight||230;
+ if(cv.width!==Math.round(W*dpr)||cv.height!==Math.round(H*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);}
+ const ctx=cv.getContext("2d");ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,H);
+ let xmin=opts.xmin,xmax=opts.xmax,ymin=opts.ymin,ymax=opts.ymax;
+ {let ax0=Infinity,ax1=-Infinity,ay0=Infinity,ay1=-Infinity;
+  for(const s of series)for(const p of s.pts){if(!Number.isFinite(p[0])||!Number.isFinite(p[1]))continue;ax0=Math.min(ax0,p[0]);ax1=Math.max(ax1,p[0]);ay0=Math.min(ay0,p[1]);ay1=Math.max(ay1,p[1]);}
+  if(xmin===undefined)xmin=Number.isFinite(ax0)?ax0:0;
+  if(xmax===undefined)xmax=Number.isFinite(ax1)?ax1:1;
+  if(ymin===undefined)ymin=Number.isFinite(ay0)?ay0:-1;
+  if(ymax===undefined)ymax=Number.isFinite(ay1)?ay1:1;
+  if(opts.ymaxCap!==undefined)ymax=Math.min(ymax,opts.ymaxCap);
+  if(opts.yminCap!==undefined)ymin=Math.max(ymin,opts.yminCap);
+  if(ymax===ymin){ymax+=1;ymin-=1;}
+  if(opts.ymin===undefined||opts.ymax===undefined){const pad=(ymax-ymin)*0.12;if(opts.ymax===undefined)ymax+=pad;if(opts.ymin===undefined)ymin-=pad;}
+  if(xmax===xmin)xmax=xmin+1;}
+ ctx.font="11px system-ui";
+ const yLabels=[],xLabels=[];
+ for(let i=0;i<=4;i++){yLabels.push(fmt(ymin+(ymax-ymin)*i/4,3));xLabels.push(fmt(xmin+(xmax-xmin)*i/4,3));}
+ const yW=Math.max(...yLabels.map(t=>ctx.measureText(t).width));
+ const L=Math.ceil(yW)+(opts.ylabel?26:12);
+ const R=Math.max(12,Math.ceil(ctx.measureText(xLabels[4]).width/2)+4);
+ const T=14,B=opts.xlabel?38:30,pw=Math.max(40,W-L-R),ph=Math.max(40,H-T-B);
+ const X=v=>L+(v-xmin)/(xmax-xmin)*pw, Y=v=>T+(ymax-v)/(ymax-ymin)*ph;
+ ctx.strokeStyle="rgba(125,211,252,.25)";ctx.fillStyle="#a9bedd";ctx.lineWidth=1;
+ for(let i=0;i<=4;i++){const yv=ymin+(ymax-ymin)*i/4,y=Y(yv);ctx.beginPath();ctx.moveTo(L,y);ctx.lineTo(W-R,y);ctx.stroke();ctx.textAlign="right";ctx.fillText(yLabels[i],L-5,y+4);
+  const xv=xmin+(xmax-xmin)*i/4,x=X(xv);ctx.textAlign="center";ctx.fillText(xLabels[i],x,H-(opts.xlabel?22:16));}
+ if(ymin<0&&ymax>0){ctx.strokeStyle="rgba(238,246,255,.45)";ctx.beginPath();ctx.moveTo(L,Y(0));ctx.lineTo(W-R,Y(0));ctx.stroke();}
+ if(opts.hline!==undefined&&Number.isFinite(opts.hline)&&opts.hline>ymin&&opts.hline<ymax){ctx.strokeStyle="rgba(251,191,36,.7)";ctx.setLineDash([5,4]);ctx.beginPath();ctx.moveTo(L,Y(opts.hline));ctx.lineTo(W-R,Y(opts.hline));ctx.stroke();ctx.setLineDash([]);}
+ const colors=["#34d399","#7dd3fc","#c084fc","#fbbf24"];
+ ctx.save();ctx.beginPath();ctx.rect(L,T,pw,ph);ctx.clip();
+ series.forEach((s,si)=>{ctx.strokeStyle=s.color||colors[si%4];ctx.lineWidth=2.2;if(s.dash)ctx.setLineDash(s.dash);ctx.beginPath();let started=false;
+  for(const p of s.pts){if(!Number.isFinite(p[0])||!Number.isFinite(p[1])){started=false;continue;}const x=X(p[0]),y=Math.max(T-4,Math.min(H-B+4,Y(p[1])));if(!started){ctx.moveTo(x,y);started=true;}else ctx.lineTo(x,y);}
+  ctx.stroke();ctx.setLineDash([]);
+  if(s.label&&s.pts.length){ctx.fillStyle=s.color||colors[si%4];ctx.textAlign=lang==="ar"?"right":"left";ctx.font="bold 11px system-ui";ctx.fillText(s.label,lang==="ar"?W-R-4:L+4,T+12+si*15);}});
+ ctx.restore();
+ if(opts.marker&&Number.isFinite(opts.marker[0])){
+  const outRight=opts.marker[0]>xmax,outLeft=opts.marker[0]<xmin;
+  const outAbove=!Number.isFinite(opts.marker[1])||opts.marker[1]>ymax;
+  const outBelow=Number.isFinite(opts.marker[1])&&opts.marker[1]<ymin;
+  const x=X(Math.min(xmax,Math.max(xmin,opts.marker[0]))),y=Y(Math.min(ymax,Math.max(ymin,Number.isFinite(opts.marker[1])?opts.marker[1]:ymax)));
+  ctx.fillStyle="#fbbf24";ctx.strokeStyle="#0a1226";ctx.beginPath();ctx.arc(x,y,6,0,7);ctx.fill();ctx.stroke();
+  ctx.fillStyle="#fde68a";ctx.font="bold 11px system-ui";ctx.textAlign="center";
+  const label=(opts.markerLabel||"")+(outRight?" →":outLeft?" ←":"")+(outAbove?" ↑":outBelow?" ↓":"");
+  const tw=ctx.measureText(label).width;
+  const lx=Math.min(W-tw/2-2,Math.max(tw/2+2,x));
+  const ly=outAbove?Math.min(H-B-4,y+24):Math.max(12,y-12);
+  ctx.fillText(label,lx,ly);}
+ if(opts.xlabel){ctx.fillStyle="#a9bedd";ctx.textAlign="center";ctx.font="11px system-ui";ctx.fillText(opts.xlabel,L+pw/2,H-4);}
+ if(opts.ylabel){ctx.save();ctx.translate(12,T+ph/2);ctx.rotate(-Math.PI/2);ctx.textAlign="center";ctx.fillStyle="#a9bedd";ctx.fillText(opts.ylabel,0,0);ctx.restore();}
+}
+// ---------- 1) longitudinal ----------
+function longCalc(){
+ const m=num("mass"),cd=num("cd"),A=num("area"),rho=num("rhoAir"),crr=num("crr"),grade=num("grade"),vKmh=num("speed"),PkW=num("power"),fDr=num("drivenFrac"),mu=num("muTrac");
+ const ids=["rFaero","rFrr","rFgrade","rFres","rPreq","rFdrive","rFcap","rAccel","rVmax","r0100","kRes","kPreq","kVmax","k0100"];
+ const clearS=()=>Object.assign(S,{Fres:null,Preq:null,vmax:null,t0100:null,accel:null,Fcap:null,Faero:null,mass:null,crr:null});
+ const ok=[m,cd,A,rho,crr,grade,vKmh,PkW,fDr,mu].every(Number.isFinite)&&m>0&&cd>=0&&A>0&&rho>0&&crr>=0&&Math.abs(grade)<=200&&vKmh>=0&&PkW>0&&fDr>0&&fDr<=1&&mu>=0;
+ S.longOk=ok;
+ if(!ok){clearIds(ids);clearPlot("longPlot");clearS();
+  warnPair("longWarn",["تحذير: مدخلات غير صالحة — يلزم m>0 وCd≥0 وA>0 وρ>0 وCrr≥0 و|ميل|≤200% وسرعة≥0 وقدرة>0 وكسر محور مدفوع في (0,1] وμ≥0. مُسحت النتائج القديمة.","Warning: invalid inputs — need m>0, Cd≥0, A>0, ρ>0, Crr≥0, |grade|≤200%, speed≥0, power>0, driven fraction in (0,1], μ≥0. Stale results cleared."]);return;}
+ const th=Math.atan(grade/100),v=vKmh/3.6,P=PkW*1000;
+ const powerOverflow=!Number.isFinite(P);
+ const kAero=0.5*rho*cd*A, Frr=crr*m*G*Math.cos(th), Fgr=m*G*Math.sin(th);
+ const FresAt=vv=>kAero*vv*vv+Frr+Fgr;
+ const Faero=kAero*v*v,Fres=FresAt(v),Preq=Fres*v/1000;
+ const Fcap=mu*fDr*m*G*Math.cos(th);
+ const driveAt=vv=>vv>0.01?Math.min(P/vv,Fcap):Fcap;
+ const Fdrive=driveAt(v);
+ const accel=(Fdrive-Fres)/m;
+ const vals=[Faero,Frr,Fgr,Fres,Preq,Fdrive,Fcap,accel];
+ if(!vals.every(Number.isFinite)){clearIds(ids);clearPlot("longPlot");S.longOk=false;clearS();
+  warnPair("longWarn",["تحذير: فيض عددي في النتائج المشتقة — خفّض المدخلات. مُسحت النتائج القديمة.","Warning: numerical overflow in derived results — reduce inputs. Stale results cleared."]);return;}
+ // top speed: solve min(P/v,Fcap)=Fres(v), search bound exactly 500 m/s = 1800 km/h
+ let vmax=null,vmaxNote=null;
+ const gTop=vv=>driveAt(vv)-FresAt(vv);
+ const g0=Fcap-FresAt(0);
+ if(!(g0>0)){
+  vmaxNote=[Fcap<=0?"لا سرعة قصوى: سقف الجر صفر (μ=0 أو كسر مدفوع صفري) فلا قوة دفع تتغلب على المقاومة — 100 كم/س غير قابلة للبلوغ أيضاً.":"لا سرعة قصوى: سقف الجر لا يتغلب على مقاومة التدحرج/الميل عند الانطلاق — المركبة لا تتحرك في النموذج.",
+            Fcap<=0?"No top speed: traction cap is zero (μ=0) so no drive force overcomes resistance — 100 km/h is unreachable too.":"No top speed: traction cap cannot overcome rolling/grade resistance from rest — the vehicle does not move in the model."];
+ }else{
+  let hi=10;while(gTop(hi)>0&&hi<500)hi=Math.min(500,hi*2);
+  if(gTop(hi)>0){vmaxNote=["السرعة القصوى تتجاوز حد البحث 500 m/s = 1800 km/h — ما تزال تتسارع عند الحد (قدرة/جر هائلان أو نزول)، فلا تُعرض قيمة مختلقة.","Top speed exceeds the 500 m/s = 1800 km/h search bound — still accelerating at the bound (huge power/traction or descent), so no invented value is shown."];}
+  else{let lo=0;for(let i=0;i<120;i++){const mid=(lo+hi)/2;if(mid<=0||gTop(mid)>0)lo=mid;else hi=mid;}vmax=(lo+hi)/2*3.6;}
+ }
+ // 0-100 integration, constant power + traction cap
+ let t0100=null;
+ if(vmax!==null&&vmax<=100.1){
+  // at/below target (small epsilon): unreachable, no asymptotic fake time
+ }else{
+  const vT=100/3.6,dv=0.02;let tt=0,reachable=true;
+  for(let vv=0;vv<vT;vv+=dv){const vm=vv+dv/2;const a=(driveAt(vm)-FresAt(vm))/m;
+   if(!(a>0)){reachable=false;break;}tt+=dv/a;if(tt>3600){reachable=false;break;}}
+  if(reachable&&Number.isFinite(tt))t0100=tt;
+ }
+ if(powerOverflow)S.longOk=false;
+ setRes("rFaero",Faero);setRes("rFrr",Frr);setRes("rFgrade",Fgr);setRes("rFres",Fres);setRes("rPreq",Preq);
+ setRes("rFdrive",Fdrive);setRes("rFcap",Fcap);setRes("rAccel",accel);
+ setRes("rVmax",vmax===null?"—":vmax);setRes("r0100",t0100===null?"—":t0100);
+ setKpi("kRes",Fres);setKpi("kPreq",Preq);setKpi("kVmax",vmax===null?"—":vmax);setKpi("k0100",t0100===null?"—":t0100);
+ const warns=[];
+ if(powerOverflow)warns.push(["تحذير: القدرة المدخلة تفيض عند التحويل إلى واط — تُعامل كغير محدودة عملياً فالسرعة القصوى مسقوفة بالجر/المقاومة فقط، وvalid=false لفيض مشتق.","Warning: entered power overflows when converted to watts — treated as effectively unlimited so top speed is traction/resistance-capped only, and valid=false for derived overflow."]);
+ if(vmaxNote)warns.push(vmaxNote);
+ if(t0100===null&&!(vmaxNote&&Fcap<=0))warns.push([vmax!==null&&vmax<=100.1?"100 كم/س غير قابلة للبلوغ: السرعة القصوى عندها أو دونها (بهامش صغير) في النموذج المبسط.":"100 كم/س غير قابلة للبلوغ بهذه القدرة/الجر/الميل في النموذج المبسط.",
+  vmax!==null&&vmax<=100.1?"100 km/h is unreachable: top speed is at or below it (within a small epsilon) in the simplified model.":"100 km/h is unreachable with this power/traction/grade in the simplified model."]);
+ if(Preq<0)warns.push(["القدرة المطلوبة سالبة: الجاذبية تتغلب على المقاومة عند هذه السرعة، ويلزم كبح أو استرجاع طاقة (regen) بمقدارها لتثبيت السرعة.","Required power is negative: gravity beats resistance at this speed, and braking or regeneration of that magnitude is needed to hold speed."]);
+ if(accel<0)warns.push(["التسارع المتاح سالب: المقاومة تتجاوز قوة الدفع عند هذه السرعة.","Available acceleration is negative: resistance exceeds drive force at this speed."]);
+ if(Fdrive>=Fcap&&v>0.01&&P/v>Fcap)warns.push(["قوة الدفع مسقوفة بالجر (μ·f·mg) لا بالقدرة عند هذه السرعة.","Drive force is traction-capped (μ·f·mg), not power-limited, at this speed."]);
+ let xMax=Math.max(200,(vmax||0)*1.1,Number.isFinite(vKmh*1.2)?vKmh*1.2:0);
+ let sweepCapped=false;
+ if(!(xMax<=1800)){xMax=1800;sweepCapped=true;}
+ const pPts=[],fPts=[];let sweepNonFinite=false;
+ for(let i=0;i<=120;i++){const vk=xMax*i/120,vv=vk/3.6;const pv=FresAt(vv)*vv/1000,fv=FresAt(vv)/100;
+  if(!Number.isFinite(pv)||!Number.isFinite(fv))sweepNonFinite=true;
+  pPts.push([vk,Number.isFinite(pv)?pv:NaN]);fPts.push([vk,Number.isFinite(fv)?fv:NaN]);}
+ if(sweepCapped||sweepNonFinite)warns.push(["تنبيه: رسم المسح مسقوف عند 1800 كم/س ونقاطه غير المنتهية محذوفة من المنحنى.","Note: sweep plot is capped at 1800 km/h and its non-finite points are omitted from the curve."]);
+ warnPair("longWarn",warns.length?[warns.map(w=>w[0]).join(" "),warns.map(w=>w[1]).join(" ")]:null);
+ plot($("longPlot"),[{pts:pPts,label:lang==="ar"?"قدرة مطلوبة kW":"required kW"},{pts:fPts,label:lang==="ar"?"مقاومة/100 N":"resistance/100 N",color:"#c084fc"}],
+  {xmin:0,xmax:xMax,hline:PkW,marker:[vKmh,Preq],markerLabel:fmt(vKmh,3)+" km/h",xlabel:"km/h",ylabel:"kW · F/100N"});
+ Object.assign(S,{Fres,Preq,vmax,t0100,accel,Fcap,Faero,mass:m,crr});
+}
+// ---------- 2) braking ----------
+function brakeCalc(){
+ const vKmh=num("vBrake"),mu=num("muBrake"),tR=num("tReact"),L=num("wheelbase"),h=num("cgHeight"),ff=num("frontFrac"),m=num("mass");
+ const ids=["rDecel","rBrakeDist","rBrakeTime","rReactDist","rStopDist","rTransfer","rWfStat","rWrStat","rWfDyn","rWrDyn","rWfPct","rWrPct","rBias","kStop","kBrake","kTransfer"];
+ const clearLoadS=()=>Object.assign(S,{transfer:null,bias:null,WfDyn:null,WrDyn:null});
+ const ok=[vKmh,mu,tR,L,h,ff].every(Number.isFinite)&&vKmh>=0&&mu>0&&tR>=0&&L>0&&h>=0&&ff>=0&&ff<=1;
+ const massOk=Number.isFinite(m)&&m>0;
+ S.brakeOk=ok&&massOk;
+ if(!ok){clearIds(ids);Object.assign(S,{stopDist:null,brakeDist:null,muBrake:null});clearLoadS();
+  warnPair("brakeWarn",["تحذير: مدخلات غير صالحة — يلزم سرعة≥0 وμ>0 وزمن رد فعل≥0 وL>0 وh≥0 وكسر أمامي في [0,1]. مُسحت النتائج القديمة.","Warning: invalid inputs — need speed≥0, μ>0, reaction time≥0, L>0, h≥0, front fraction in [0,1]. Stale results cleared."]);return;}
+ const v=vKmh/3.6,a=mu*G,dB=v*v/(2*a),tB=v/a,dR=v*tR,dS=dB+dR;
+ if(![a,dB,tB,dR,dS].every(Number.isFinite)){clearIds(ids);S.brakeOk=false;Object.assign(S,{stopDist:null,brakeDist:null,muBrake:null});clearLoadS();
+  warnPair("brakeWarn",["تحذير: فيض عددي في النتائج المشتقة (μ أو سرعة هائلان) — مُسحت النتائج القديمة وفحص احتكاك الانعطاف غير متاح.","Warning: numerical overflow in derived results (huge μ or speed) — stale results cleared and cornering friction check unavailable."]);return;}
+ setRes("rDecel",a);setRes("rBrakeDist",dB);setRes("rBrakeTime",tB);setRes("rReactDist",dR);setRes("rStopDist",dS);
+ setKpi("kStop",dS);setKpi("kBrake",dB);
+ S.muBrake=mu;S.stopDist=dS;S.brakeDist=dB;
+ const warns=[];
+ if(mu>1.5)warns.push(["تنبيه: μ>1.5 غير واقعي لمعظم إطارات الطرق والأسطح — النتائج استكشافية.","Note: μ>1.5 is unrealistic for most road tires and surfaces — results are exploratory."]);
+ if(!massOk){clearIds(["rTransfer","rWfStat","rWrStat","rWfDyn","rWrDyn","rWfPct","rWrPct","rBias","kTransfer"]);clearLoadS();
+  warns.push(["تحذير: كتلة القسم 1 غير صالحة — مسافات الكبح محسوبة لكن أحمال المحاور مُسحت.","Warning: section 1 mass is invalid — braking distances computed but axle loads cleared."]);
+  warnPair("brakeWarn",[warns.map(w=>w[0]).join(" "),warns.map(w=>w[1]).join(" ")]);return;}
+ const W=m*G,WfS=ff*W,WrS=(1-ff)*W,dW=m*a*h/L,WfD=WfS+dW,WrD=WrS-dW;
+ const wfPct=100*WfD/W,wrPct=100*WrD/W;
+ if(![W,WfS,WrS,dW,WfD,WrD,wfPct,wrPct].every(Number.isFinite)){clearIds(["rTransfer","rWfStat","rWrStat","rWfDyn","rWrDyn","rWfPct","rWrPct","rBias","kTransfer"]);S.brakeOk=false;clearLoadS();
+  warns.push(["تحذير: فيض عددي في أحمال المحاور — مُسحت.","Warning: numerical overflow in axle loads — cleared."]);
+  warnPair("brakeWarn",[warns.map(w=>w[0]).join(" "),warns.map(w=>w[1]).join(" ")]);return;}
+ setRes("rTransfer",dW);setRes("rWfStat",WfS);setRes("rWrStat",WrS);setRes("rWfDyn",WfD);setRes("rWrDyn",WrD);
+ setRes("rWfPct",wfPct);setRes("rWrPct",wrPct);setRes("rBias",wfPct);setKpi("kTransfer",dW);
+ Object.assign(S,{transfer:dW,bias:wfPct,WfDyn:WfD,WrDyn:WrD});
+ if(WrD<=0){S.brakeOk=false;
+  warns.push(["تحذير خطير: الحمل الخلفي الديناميكي ≤0 — انتقال الحمل يرفع المحور الخلفي في النموذج وvalid=false؛ راجع μ وh وL وكسر الوزن. الأرقام معروضة للتشخيص فقط.","Serious warning: dynamic rear load ≤0 — load transfer lifts the rear axle in the model and valid=false; check μ, h, L and weight fraction. Numbers shown for diagnosis only."]);}
+ warnPair("brakeWarn",warns.length?[warns.map(w=>w[0]).join(" "),warns.map(w=>w[1]).join(" ")]:null);
+}
+// ---------- 3) cornering ----------
+function cornerCalc(){
+ const L=num("cbL"),a=num("cbA"),m=num("cbMass"),Cf=num("cf"),Cr=num("cr"),vKmh=num("cbSpeed"),steerDeg=num("steer");
+ const ids=["rCbB","rKus","rKusRad","rStab","rYaw","rAy","rAyG","rRadius","rAlphaF","rAlphaR","rVchar","rAyLimit","kYaw","kAy","kKus"];
+ const resetVcharLabel=()=>{$("rVcharLabel").textContent=lang==="ar"?"السرعة المميزة (نقص توجيه)":"Characteristic speed (understeer)";};
+ const clearS=()=>Object.assign(S,{yawDeg:null,ayG:null,ay:null,KusDeg:null,KusRad:null,stab:null,vchar:null,radius:null,alphaF:null,alphaR:null});
+ const ok=[L,a,m,Cf,Cr,vKmh,steerDeg].every(Number.isFinite)&&L>0&&L<=50&&a>0&&a<L&&m>0&&m<=1e6&&Cf>0&&Cf<=1e9&&Cr>0&&Cr<=1e9&&vKmh>0&&vKmh<=1000&&Math.abs(steerDeg)<=90;
+ S.cornerOk=ok;
+ if(!ok){clearIds(ids);clearPlot("cornerPlot");clearS();resetVcharLabel();
+  warnPair("cornerWarn",["تحذير: مدخلات غير صالحة/خارج النطاق المدعوم — يلزم 0<L≤50 m و0<a<L و0<m≤10⁶ kg وCf,Cr في (0,10⁹] N/rad وسرعة في (0,1000] km/h و|δ|≤90°. مُسحت النتائج القديمة.","Warning: invalid/out-of-supported-range inputs — need 0<L≤50 m, 0<a<L, 0<m≤10⁶ kg, Cf,Cr in (0,10⁹] N/rad, speed in (0,1000] km/h, |δ|≤90°. Stale results cleared."]);return;}
+ const b=L-a,W=m*G,Wf=W*b/L,Wr=W*a/L;
+ const Kus=Wf/Cf-Wr/Cr, KusDeg=Kus*180/Math.PI;
+ const v=vKmh/3.6,delta=steerDeg*Math.PI/180;
+ const denom=L+Kus*v*v/G;
+ const mu=S.muBrake;
+ const ayLimit=(mu!==null&&mu!==undefined&&Number.isFinite(mu)&&Number.isFinite(mu*G))?mu*G:null;
+ const neutral=Math.abs(Kus)<1e-4;
+ let vchar=null;
+ if(!neutral&&Kus>0)vchar=Math.sqrt(G*L/Kus)*3.6;
+ else if(!neutral&&Kus<0)vchar=Math.sqrt(-G*L/Kus)*3.6;
+ if(![b,W,Wf,Wr,Kus,KusDeg,denom].every(Number.isFinite)||(vchar!==null&&!Number.isFinite(vchar))){
+  clearIds(ids);clearPlot("cornerPlot");clearS();resetVcharLabel();S.cornerOk=false;
+  warnPair("cornerWarn",["تحذير: فيض/انهيار عددي في Kus أو المقام أو السرعة المميزة/الحرجة (صلابة ضئيلة جداً أو قيم هائلة) — مُسحت كل نتائج الانعطاف.","Warning: numerical overflow/underflow in Kus, denominator or characteristic/critical speed (tiny stiffness or huge values) — all cornering results cleared."]);return;}
+ const stab=neutral?(lang==="ar"?"محايد":"neutral"):Kus>0?(lang==="ar"?"نقص توجيه":"understeer"):(lang==="ar"?"فرط توجيه":"oversteer");
+ $("rVcharLabel").textContent=neutral?(lang==="ar"?"لا سرعة مميزة/حرجة (محايد)":"No characteristic/critical speed (neutral)")
+  :Kus<0?(lang==="ar"?"السرعة الحرجة (فرط توجيه)":"Critical speed (oversteer)")
+  :(lang==="ar"?"السرعة المميزة (نقص توجيه)":"Characteristic speed (understeer)");
+ const showBase=()=>{setRes("rCbB",b);setRes("rKus",KusDeg);setRes("rKusRad",Kus);setRes("rStab",stab);
+  setRes("rVchar",vchar===null?"—":vchar);setRes("rAyLimit",ayLimit===null?"—":ayLimit);setKpi("kKus",KusDeg);};
+ if(denom<=0){showBase();clearIds(["rYaw","rAy","rAyG","rRadius","rAlphaF","rAlphaR","kYaw","kAy"]);clearPlot("cornerPlot");
+  S.cornerOk=false;
+  Object.assign(S,{KusDeg,KusRad:Kus,stab,vchar,yawDeg:null,ayG:null,ay:null,radius:null,alphaF:null,alphaR:null});
+  warnPair("cornerWarn",["تحذير: فرط توجيه فوق السرعة الحرجة — المقام L+Kus·v²/g ≤0 والنموذج الخطي غير مستقر وvalid=false؛ مُسحت نتائج الانعراج.","Warning: oversteer beyond critical speed — denominator L+Kus·v²/g ≤0, the linear model is unstable and valid=false; yaw results cleared."]);return;}
+ const r=v*delta/denom, ay=v*r, R=r!==0?v/r:null;
+ const Fyf=m*ay*b/L, Fyr=m*ay*a/L, alphaF=Fyf/Cf*180/Math.PI, alphaR=Fyr/Cr*180/Math.PI;
+ if(![r,ay,alphaF,alphaR].every(Number.isFinite)||(R!==null&&!Number.isFinite(R))){
+  clearIds(ids);clearPlot("cornerPlot");clearS();resetVcharLabel();S.cornerOk=false;
+  warnPair("cornerWarn",["تحذير: فيض عددي في نتائج الانعطاف — مُسحت كل النتائج.","Warning: numerical overflow in cornering results — all results cleared."]);return;}
+ showBase();
+ const nearCritical=denom<0.1*L||Math.abs(alphaF)>15||Math.abs(alphaR)>15;
+ const warns=[];
+ if(nearCritical){
+  S.cornerOk=false;
+  clearIds(["rYaw","rAy","rAyG","rRadius","kYaw","kAy"]);clearPlot("cornerPlot");
+  setRes("rAlphaF",alphaF);setRes("rAlphaR",alphaR);
+  Object.assign(S,{KusDeg,KusRad:Kus,stab,vchar,yawDeg:null,ayG:null,ay:null,radius:null,alphaF,alphaR});
+  warns.push(["تحذير: قرب الحرجة أو زاوية انزلاق >15° — النموذج الخطي باطل هنا، كُبحت نتائج الانعراج/التسارع الجانبي العبثية وvalid=false. زاويتا الانزلاق معروضتان للتشخيص.","Warning: near-critical or slip angle >15° — the linear model is invalid here, absurd yaw/lateral-acceleration results are suppressed and valid=false. Slip angles shown for diagnosis."]);
+ }else{
+  setRes("rYaw",r*180/Math.PI);setRes("rAy",ay);setRes("rAyG",ay/G);
+  setRes("rRadius",R===null?"—":fmt(Math.abs(R))+" ("+(R<0?(lang==="ar"?"يمين":"right"):(lang==="ar"?"يسار":"left"))+")");
+  setRes("rAlphaF",alphaF);setRes("rAlphaR",alphaR);
+  setKpi("kYaw",r*180/Math.PI);setKpi("kAy",ay/G);
+  Object.assign(S,{KusDeg,KusRad:Kus,stab,vchar,yawDeg:r*180/Math.PI,ay,ayG:ay/G,radius:R,alphaF,alphaR});
+ }
+ if(ayLimit!==null&&Math.abs(ay)>ayLimit)warns.push(["تحذير: |ay| يتجاوز حد الاحتكاك μg (μ من القسم 2) — الإطارات الحقيقية تتشبع قبل ذلك.","Warning: |ay| exceeds the μg friction limit (μ from section 2) — real tires saturate before that."]);
+ if(ayLimit===null)warns.push(["μ القسم 2 غير صالح/فائض — فحص حد الاحتكاك الجانبي غير متاح.","Section 2 μ is invalid/overflowed — lateral friction-limit check unavailable."]);
+ warnPair("cornerWarn",warns.length?[warns.map(w=>w[0]).join(" "),warns.map(w=>w[1]).join(" ")]:null);
+ if(nearCritical)return;
+ const pts=[];for(let i=0;i<=120;i++){const vk=5+195*i/120,vv=vk/3.6,dn=L+Kus*vv*vv/G;
+  pts.push(dn>0?[vk,vv*delta/dn*180/Math.PI]:[vk,NaN]);}
+ const yawNow=Math.abs(r*180/Math.PI);
+ const cap=Math.max(20,Math.min(90,yawNow*3));
+ plot($("cornerPlot"),[{pts,label:lang==="ar"?"انعراج °/s":"yaw °/s"}],
+  {xmin:0,ymaxCap:cap,yminCap:-cap,marker:[vKmh,r*180/Math.PI],markerLabel:fmt(vKmh,3)+" km/h",xlabel:"km/h",ylabel:"°/s"});
+}
+// ---------- 4) Pacejka simplified ----------
+function pacejka(B,C,D,E,Fz,x){const Bx=B*x;return D*Fz*Math.sin(C*Math.atan(Bx-E*(Bx-Math.atan(Bx))));}
+function tireCalc(){
+ const B=num("pB"),C=num("pC"),D=num("pD"),E=num("pE"),Fz=num("pFz"),alphaDeg=num("pAlpha"),kappa=num("pKappa");
+ const ids=["rFy","rFyNorm","rFx","rFyPeak","rAlphaPeak","rTireStiff","kFyPeak"];
+ const clearS=()=>Object.assign(S,{Fy:null,Fx:null,FyPeak:null,alphaPeak:null});
+ const ok=[B,C,D,E,Fz,alphaDeg,kappa].every(Number.isFinite)&&B>0&&C>0&&D>=0&&Fz>0;
+ S.tireOk=ok;
+ if(!ok){clearIds(ids);clearPlot("tirePlot");clearS();
+  warnPair("tireWarn",["تحذير: مدخلات غير صالحة — يلزم B>0 وC>0 وD≥0 وFz>0. مُسحت النتائج القديمة.","Warning: invalid inputs — need B>0, C>0, D≥0, Fz>0. Stale results cleared."]);return;}
+ const Fy=pacejka(B,C,D,E,Fz,alphaDeg*Math.PI/180);
+ const Fx=pacejka(B,C,D,E,Fz,kappa);
+ // adaptive peak search: log grid (narrow peaks at huge B) + linear grid, then ternary refinement
+ const cand=[0];
+ for(let i=0;i<=1600;i++)cand.push(Math.pow(10,-10+(Math.log10(25)+10)*i/1600));
+ for(let i=1;i<=2500;i++)cand.push(25*i/2500);
+ cand.sort((x,y)=>x-y);
+ let peak=-Infinity,alphaPeak=0,bestIdx=0;
+ cand.forEach((ad,i)=>{const f=pacejka(B,C,D,E,Fz,ad*Math.PI/180);if(f>peak){peak=f;alphaPeak=ad;bestIdx=i;}});
+ let loA=cand[Math.max(0,bestIdx-1)],hiA=cand[Math.min(cand.length-1,bestIdx+1)];
+ for(let i=0;i<90&&hiA>loA;i++){const m1=loA+(hiA-loA)/3,m2=hiA-(hiA-loA)/3;
+  if(pacejka(B,C,D,E,Fz,m1*Math.PI/180)<pacejka(B,C,D,E,Fz,m2*Math.PI/180))loA=m1;else hiA=m2;}
+ const refined=(loA+hiA)/2,refinedF=pacejka(B,C,D,E,Fz,refined*Math.PI/180);
+ if(refinedF>peak){peak=refinedF;alphaPeak=refined;}
+ const stiff=B*C*D*Fz;
+ if(![Fy,Fx,peak,stiff].every(Number.isFinite)){clearIds(ids);clearPlot("tirePlot");S.tireOk=false;clearS();
+  warnPair("tireWarn",["تحذير: فيض عددي في نتائج الإطار — مُسحت.","Warning: numerical overflow in tire results — cleared."]);return;}
+ setRes("rFy",Fy);setRes("rFyNorm",Fy/Fz);setRes("rFx",Fx);setRes("rFyPeak",peak);
+ setRes("rAlphaPeak",alphaPeak);setRes("rTireStiff",stiff);setKpi("kFyPeak",peak);
+ Object.assign(S,{Fy,Fx,FyPeak:peak,alphaPeak});
+ const warns=[];
+ const absurd=Math.abs(alphaDeg)>45||Math.abs(kappa)>1||E<-2||E>1||D>2;
+ if(absurd){S.tireOk=false;
+  warns.push(["تحذير: نطاق فيزيائي عبثي (|α|>45° أو |κ|>1 أو E خارج [−2,1] أو D>2) — تُحسب الأرقام للاستكشاف لكن valid=false.","Warning: physically absurd range (|α|>45°, |κ|>1, E outside [−2,1], or D>2) — numbers computed for exploration but valid=false."]);}
+ if(alphaPeak>=25-1e-9)warns.push(["تحذير: القمة عند نهاية نطاق البحث 25° — القمة الحقيقية قد تكون بعد 25°، والمعروض هو أقصى النطاق فقط.","Warning: peak is at the 25° search-range endpoint — the true peak may lie beyond 25°; shown value is only the range maximum."]);
+ if(B<5||B>20||C<1||C>2||D<0.7||D>1.5)warns.push(["تنبيه: بعض المعاملات خارج النطاقات النموذجية (B≈5–20، C≈1–2، D≈0.7–1.5).","Note: some coefficients are outside typical ranges (B≈5–20, C≈1–2, D≈0.7–1.5)."]);
+ warnPair("tireWarn",warns.length?[warns.map(w=>w[0]).join(" "),warns.map(w=>w[1]).join(" ")]:null);
+ const pts=[];for(let i=0;i<=160;i++){const ad=-15+30*i/160;pts.push([ad,pacejka(B,C,D,E,Fz,ad*Math.PI/180)]);}
+ plot($("tirePlot"),[{pts,label:"Fy N"}],{xmin:-15,xmax:15,marker:[alphaDeg,Fy],markerLabel:fmt(alphaDeg,3)+"°",xlabel:"α °",ylabel:"Fy N"});
+}
+// ---------- 5) quarter-car ----------
+function suspCalc(){
+ const ms=num("ms"),mu=num("muQ"),ks=num("ks"),cs=num("cs"),kt=num("kt"),fExc=num("excFreq"),amp=num("roadAmp");
+ const ids=["rBodyF","rHopF","rBodyZeta","rStaticDefl","rHopApprox","rTrans","rMaxBodyAcc","rMaxBodyDisp","kBodyF","kHopF"];
+ const clearS=()=>Object.assign(S,{bodyF:null,hopF:null,bodyZeta:null,trans:null,maxBodyAcc:null,maxBodyDisp:null});
+ const ok=[ms,mu,ks,cs,kt,fExc,amp].every(Number.isFinite)&&ms>0&&mu>0&&ks>0&&cs>=0&&kt>0&&fExc>=0;
+ S.suspOk=ok;
+ if(!ok){clearIds(ids);clearPlot("suspPlot");clearS();
+  warnPair("suspWarn",["تحذير: مدخلات غير صالحة — يلزم ms,mu,ks,kt>0 وcs≥0 وتردد إثارة≥0. مُسحت النتائج القديمة.","Warning: invalid inputs — need ms,mu,ks,kt>0, cs≥0, excitation frequency≥0. Stale results cleared."]);return;}
+ const a2=ms*mu,a1=-(ms*(ks+kt)+mu*ks),a0=ks*kt;
+ const disc=a1*a1-4*a2*a0;
+ if(!(disc>=0)||!Number.isFinite(disc)||![a2,a1,a0].every(Number.isFinite)){clearIds(ids);clearPlot("suspPlot");S.suspOk=false;clearS();
+  warnPair("suspWarn",["تحذير: فيض عددي في القيم الذاتية — خفّض المدخلات. مُسحت النتائج القديمة.","Warning: numerical overflow in eigenvalues — reduce inputs. Stale results cleared."]);return;}
+ const sq=Math.sqrt(disc);
+ const lam1=(-a1-sq)/(2*a2),lam2=(-a1+sq)/(2*a2);
+ const f1=Math.sqrt(Math.max(lam1,0))/(2*Math.PI),f2=Math.sqrt(Math.max(lam2,0))/(2*Math.PI);
+ const zeta=cs/(2*Math.sqrt(ks*ms));
+ const staticDefl=ms*G/ks*1000;
+ const hopApprox=Math.sqrt((ks+kt)/mu)/(2*Math.PI);
+ if(![f1,f2,staticDefl,hopApprox].every(Number.isFinite)){clearIds(ids);clearPlot("suspPlot");S.suspOk=false;clearS();
+  warnPair("suspWarn",["تحذير: فيض عددي في ترددات/انحراف التعليق — مُسحت النتائج القديمة.","Warning: numerical overflow in suspension frequencies/deflection — stale results cleared."]);return;}
+ setRes("rBodyF",f1);setRes("rHopF",f2);setRes("rStaticDefl",staticDefl);setRes("rHopApprox",hopApprox);
+ setKpi("kBodyF",f1);setKpi("kHopF",f2);
+ Object.assign(S,{bodyF:f1,hopF:f2,bodyZeta:null,trans:null,maxBodyAcc:null,maxBodyDisp:null});
+ const warns=[];
+ // zeta + transmissibility (decoupled: failure here clears only these)
+ const fBodySdof=Math.sqrt(ks/ms)/(2*Math.PI);
+ const rr=fBodySdof>0?fExc/fBodySdof:0;
+ let trans=null;
+ if(Number.isFinite(zeta)){
+  setRes("rBodyZeta",zeta);S.bodyZeta=zeta;
+  const tVal=Math.sqrt(1+(2*zeta*rr)**2)/Math.sqrt((1-rr*rr)**2+(2*zeta*rr)**2);
+  if(Number.isFinite(tVal)){trans=tVal;setRes("rTrans",trans);S.trans=trans;
+   if(trans>10)warns.push(["تحذير: نفاذية ضخمة قرب رنين غير مخمّد تقريباً — تقريب SDOF حساس جداً هنا.","Warning: huge transmissibility near near-undamped resonance — the SDOF approximation is extremely sensitive here."]);}
+  else{clearIds(["rTrans"]);S.trans=null;S.suspOk=false;
+   warns.push(["تحذير: نفاذية غير منتهية عند رنين بلا تخميد (cs=0 وتردد الإثارة = تردد الجسم) — مُسحت النفاذية فقط وبقيت باقي النتائج، وvalid=false.","Warning: transmissibility is infinite at undamped resonance (cs=0, excitation = body frequency) — only transmissibility cleared, other results kept, valid=false."]);}
+ }else{clearIds(["rBodyZeta","rTrans"]);S.bodyZeta=null;S.trans=null;S.suspOk=false;
+  warns.push(["تحذير: فيض في ζ/النفاذية — مُسحتا فقط وبقيت باقي النتائج، وvalid=false.","Warning: overflow in ζ/transmissibility — only those cleared, other results kept, valid=false."]);}
+ // RK4 road-step response, 3 s window; dt respects frequency AND damper rate
+ const damperRate=cs*(1/ms+1/mu);
+ let dt=Math.min(0.001,0.2/Math.sqrt(Math.max(lam2,1)));
+ if(damperRate>0)dt=Math.min(dt,0.2/damperRate);
+ const T=3,STEP_CAP=300000;
+ const requiredSteps=Math.ceil(T/dt);
+ if(!Number.isFinite(requiredSteps)||requiredSteps>STEP_CAP){
+  clearIds(["rMaxBodyAcc","rMaxBodyDisp"]);clearPlot("suspPlot");S.suspOk=false;
+  warns.push(["تحذير: استجابة درجة الطريق تحتاج أكثر من "+STEP_CAP+" خطوة RK4 لصلابة/تخميد بهذا الحجم — مُسحت قمم الدرجة بدل رقم صامت خاطئ، وvalid=false. باقي النتائج باقية.","Warning: road-step response needs more than "+STEP_CAP+" RK4 steps at this stiffness/damping — step peaks cleared instead of a silently wrong number, valid=false. Other results kept."]);
+  warnPair("suspWarn",[warns.map(w=>w[0]).join(" "),warns.map(w=>w[1]).join(" ")]);return;}
+ const steps=requiredSteps,h=T/steps;
+ // scalar RK4 (relative coordinates, from static equilibrium)
+ let zs=0,vs=0,zu=0,vu=0,maxAcc=0,maxDisp=0,stable=true;
+ const pts=[[0,0]];const sampleEvery=Math.max(1,Math.floor(steps/300));
+ const deriv=(ZS,VS,ZU,VU,out)=>{const Fs=ks*(ZS-ZU)+cs*(VS-VU);
+  out[0]=VS;out[1]=-Fs/ms;out[2]=VU;out[3]=(Fs-kt*(ZU-amp))/mu;};
+ const k1=[0,0,0,0],k2=[0,0,0,0],k3=[0,0,0,0],k4=[0,0,0,0];
+ for(let i=0;i<steps;i++){
+  deriv(zs,vs,zu,vu,k1);
+  deriv(zs+h/2*k1[0],vs+h/2*k1[1],zu+h/2*k1[2],vu+h/2*k1[3],k2);
+  deriv(zs+h/2*k2[0],vs+h/2*k2[1],zu+h/2*k2[2],vu+h/2*k2[3],k3);
+  deriv(zs+h*k3[0],vs+h*k3[1],zu+h*k3[2],vu+h*k3[3],k4);
+  zs+=h/6*(k1[0]+2*k2[0]+2*k3[0]+k4[0]);
+  vs+=h/6*(k1[1]+2*k2[1]+2*k3[1]+k4[1]);
+  zu+=h/6*(k1[2]+2*k2[2]+2*k3[2]+k4[2]);
+  vu+=h/6*(k1[3]+2*k2[3]+2*k3[3]+k4[3]);
+  deriv(zs,vs,zu,vu,k1);const acc=k1[1];
+  if(![zs,vs,zu,vu,acc].every(Number.isFinite)){stable=false;break;}
+  if(Math.abs(acc)>maxAcc)maxAcc=Math.abs(acc);
+  if(Math.abs(zs)>maxDisp)maxDisp=Math.abs(zs);
+  if(i%sampleEvery===0)pts.push([(i+1)*h,zs*1000]);
+ }
+ if(!stable||!Number.isFinite(maxAcc)||!Number.isFinite(maxDisp*1000)){
+  clearIds(["rMaxBodyAcc","rMaxBodyDisp"]);clearPlot("suspPlot");S.suspOk=false;
+  warns.push(["تحذير: محاكاة درجة الطريق غير مستقرة/فائضة بهذه المدخلات — مُسحت قمم الدرجة فقط وvalid=false.","Warning: road-step simulation unstable/overflowed with these inputs — only step peaks cleared, valid=false."]);
+  warnPair("suspWarn",[warns.map(w=>w[0]).join(" "),warns.map(w=>w[1]).join(" ")]);return;}
+ setRes("rMaxBodyAcc",maxAcc);setRes("rMaxBodyDisp",maxDisp*1000);
+ S.maxBodyAcc=maxAcc;S.maxBodyDisp=maxDisp*1000;
+ warnPair("suspWarn",warns.length?[warns.map(w=>w[0]).join(" "),warns.map(w=>w[1]).join(" ")]:null);
+ plot($("suspPlot"),[{pts,label:lang==="ar"?"إزاحة جسم mm":"body mm"}],
+  {xmin:0,xlabel:lang==="ar"?"الزمن (s) — نافذة 3 s":"time (s) — 3 s window",ylabel:"mm"});
+}
+// ---------- 6) drivetrain ----------
+function driveCalc(){
+ const T=num("engTorque"),rpm=num("engRpm"),gear=num("gearRatio"),fin=num("finalDrive"),eff=num("eff"),r=num("wheelRadius");
+ const m=num("mass"),crr=num("crr");
+ const ids=["rWheelTorque","rTractive","rDriveSpeed","rEngPower","rGradeability","rGradePct","rRpm100","kTractive"];
+ const clearS=()=>Object.assign(S,{tractive:null,driveSpeed:null,gradeability:null,gradePct:null,engPower:null,rpm100:null});
+ const ok=[T,rpm,gear,fin,eff,r].every(Number.isFinite)&&T>=0&&rpm>=0&&gear>0&&fin>0&&eff>0&&eff<=1&&r>0;
+ const massOk=Number.isFinite(m)&&m>0&&Number.isFinite(crr)&&crr>=0;
+ S.driveOk=ok&&massOk;
+ if(!ok){clearIds(ids);clearS();
+  warnPair("driveWarn",["تحذير: مدخلات غير صالحة — يلزم عزم≥0 ودورات≥0 ونسب>0 وكفاءة في (0,1] ونصف قطر>0. مُسحت النتائج القديمة.","Warning: invalid inputs — need torque≥0, rpm≥0, ratios>0, efficiency in (0,1], radius>0. Stale results cleared."]);return;}
+ const ratio=gear*fin,Tw=T*ratio*eff,F=Tw/r;
+ const omega=rpm*2*Math.PI/60, vKmh=omega/ratio*r*3.6, PkW=T*omega/1000;
+ const rpm100=(100/3.6)/r*ratio*60/(2*Math.PI);
+ if(![ratio,Tw,F,vKmh,PkW,rpm100].every(Number.isFinite)){clearIds(ids);S.driveOk=false;clearS();
+  warnPair("driveWarn",["تحذير: فيض عددي في نتائج منظومة الدفع — مُسحت.","Warning: numerical overflow in drivetrain results — cleared."]);return;}
+ setRes("rWheelTorque",Tw);setRes("rTractive",F);setRes("rDriveSpeed",vKmh);setRes("rEngPower",PkW);setRes("rRpm100",rpm100);
+ setKpi("kTractive",F);
+ Object.assign(S,{tractive:F,driveSpeed:vKmh,engPower:PkW,rpm100,gradeability:null,gradePct:null});
+ if(!massOk){clearIds(["rGradeability","rGradePct"]);
+  warnPair("driveWarn",["تحذير: كتلة/Crr القسم 1 غير صالحة — قابلية الصعود مُسحت وباقي النتائج محسوبة.","Warning: section 1 mass/Crr invalid — gradeability cleared, other results computed."]);return;}
+ const mg=m*G,frr=crr*mg;
+ if(!Number.isFinite(mg)||!Number.isFinite(frr)){clearIds(["rGradeability","rGradePct"]);S.driveOk=false;
+  warnPair("driveWarn",["تحذير: فيض في mg عند حساب قابلية الصعود (كتلة هائلة) — مُسحت قابلية الصعود وبقيت باقي النتائج، وvalid=false.","Warning: overflow in mg for gradeability (huge mass) — gradeability cleared, other results kept, valid=false."]);return;}
+ const arg=(F-frr)/mg;
+ if(!Number.isFinite(arg)||arg>1||arg<-1){clearIds(["rGradeability","rGradePct"]);S.driveOk=false;
+  warnPair("driveWarn",["تحذير: (F−Frr)/(mg) خارج [−1,1] — قابلية الصعود التقريبية تتجاوز 90° في النموذج وبلا حد جر؛ مُسحت وvalid=false رغم سلامة المدخلات لأن نتيجة أساسية غير معرّفة.","Warning: (F−Frr)/(mg) outside [−1,1] — approximate gradeability exceeds 90° in the model with no traction limit; cleared and valid=false even though inputs are valid, because a core result is undefined."]);return;}
+ const gDeg=Math.asin(arg)*180/Math.PI;
+ setRes("rGradeability",gDeg);S.gradeability=gDeg;
+ const warns=[];
+ if(arg===1||arg===-1){clearIds(["rGradePct"]);S.gradePct=null;S.driveOk=false;
+  warns.push(["تحذير: قابلية الصعود ±90° بالضبط — نسبة الميل % غير معرّفة عند العمودي فمُسحت (يبقى الدرجات)، وvalid=false.","Warning: gradeability is exactly ±90° — grade % is undefined at vertical so it is cleared (degrees kept), valid=false."]);}
+ else{const gPct=100*Math.tan(Math.asin(arg));
+  if(Number.isFinite(gPct)){setRes("rGradePct",gPct);S.gradePct=gPct;}
+  else{clearIds(["rGradePct"]);S.gradePct=null;S.driveOk=false;
+   warns.push(["تحذير: نسبة ميل قابلية الصعود فائضة/غير معرّفة — مُسحت وvalid=false.","Warning: gradeability grade % overflowed/undefined — cleared, valid=false."]);}}
+ if(S.Fcap!==null&&S.Fcap!==undefined&&F>S.Fcap)warns.push(["تنبيه: قوة الجر تتجاوز سقف جر القسم 1 — الإطارات ستنزلق قبل تحقيقها.","Note: tractive force exceeds the section 1 traction cap — tires would slip before delivering it."]);
+ warnPair("driveWarn",warns.length?[warns.map(w=>w[0]).join(" "),warns.map(w=>w[1]).join(" ")]:null);
+}
+// ---------- 7) CSV speed trace ----------
+let csvData=null,csvSynthetic=false,sampleText=null,analyzedText=null,lastCsvWarn=null;
+function setCsvWarn(pair){lastCsvWarn=pair;const el=$("csvWarn");const t=pair?(lang==="ar"?pair[0]:pair[1]):"";if(el.textContent!==t)el.textContent=t;}
+function parseCsvStrict(text){
+ const rows=[];let i=0,field="",row=[],inQ=false,fieldQuoted=false,lineHas=false,justClosed=false;
+ const pushField=()=>{row.push(field);field="";fieldQuoted=false;justClosed=false;};
+ const pushRow=()=>{pushField();if(!(row.length===1&&row[0].trim()==="")){rows.push(row);if(rows.length>20002)throw new Error("many");}row=[];lineHas=false;};
+ while(i<text.length){const ch=text[i];
+  if(inQ){if(ch==='"'){if(text[i+1]==='"'){field+='"';i+=2;continue;}inQ=false;justClosed=true;i++;continue;}field+=ch;i++;continue;}
+  if(justClosed&&ch!==","&&ch!=="\n"&&ch!=="\r"&&ch!==" "&&ch!=="\t")throw new Error("quote");
+  if(ch==='"'){if(field.trim()!==""||fieldQuoted)throw new Error("quote");inQ=true;fieldQuoted=true;lineHas=true;i++;continue;}
+  if(ch===","){pushField();lineHas=true;i++;continue;}
+  if(ch==="\n"||ch==="\r"){if(ch==="\r"&&text[i+1]==="\n")i++;pushRow();i++;continue;}
+  field+=ch;if(ch.trim()!=="")lineHas=true;i++;}
+ if(inQ)throw new Error("quote");
+ if(lineHas||field!==""||row.length)pushRow();
+ if(rows.length<2)throw new Error("few");
+ if(rows.length>20002)throw new Error("many");
+ const parseNum=s=>{const t=String(s).trim();if(t===""||!/^[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?$/.test(t))return NaN;return Number(t);};
+ let start=0;
+ const h0=parseNum(rows[0][0]),h1=parseNum(rows[0][1]);
+ if(!Number.isFinite(h0)||!Number.isFinite(h1)){
+  const isHeaderCell=v=>{const t=String(v).trim();return /[A-Za-z\u0600-\u06FF]/.test(t)&&!/^[=+\-@\d]/.test(t)&&!/^(nan|infinity|inf)$/i.test(t);};
+  if(rows[0].length===2&&isHeaderCell(rows[0][0])&&isHeaderCell(rows[0][1]))start=1;
+  else throw new Error("nan");
+ }
+ const t=[],x=[];
+ for(let r=start;r<rows.length;r++){
+  if(rows[r].length!==2)throw new Error("cols");
+  const tv=parseNum(rows[r][0]),xv=parseNum(rows[r][1]);
+  if(!Number.isFinite(tv)||!Number.isFinite(xv))throw new Error("nan");
+  if(Math.abs(tv)>1e9||xv<0||xv>1e5)throw new Error("overflow");
+  if(t.length&&!(tv>t[t.length-1]))throw new Error("time");
+  t.push(tv);x.push(xv);}
+ if(t.length<2)throw new Error("few");
+ if(t.length>20000)throw new Error("many");
+ return {t,x};
+}
+function clearCsvResults(){["rCsvN","rCsvDur","rCsvDist","rCsvMean","rCsvMax","rCsvAcc","rCsvDec","rCsvStops","rCsvKE"].forEach(id=>setRes(id,"—"));
+ clearPlot("csvPlot");$("csvTag").hidden=true;csvSynthetic=false;
+ Object.assign(S,{csvN:null,csvDist:null,csvMean:null,csvMax:null,csvStops:null,csvKE:null,csvAcc:null,csvDecMag:null,csvSynthetic:false});}
+function analyzeCsv(){
+ csvSynthetic=sampleText!==null&&$("csvText").value===sampleText;
+ let d;
+ try{if($("csvText").value.length>2000000)throw new Error("chars");d=parseCsvStrict($("csvText").value);}
+ catch(e){const msgs={quote:["اقتباس CSV مشوّه — رُفضت البيانات.","Malformed CSV quoting — data rejected."],
+  few:["صفوف غير كافية (يلزم صفّا بيانات على الأقل).","Too few rows (need at least 2 data rows)."],
+  many:["تجاوز الحد الأقصى 20000 صف.","Exceeds 20000 row limit."],
+  chars:["النص يتجاوز 2000000 حرف — رُفض قبل التحليل.","Text exceeds 2,000,000 characters — rejected before analysis."],
+  cols:["يلزم عمودان بالضبط في كل صف — رُفضت أعمدة إضافية.","Exactly two columns required per row — extra columns rejected."],
+  nan:["قيمة غير رقمية أو غير منتهية أو شبيهة بصيغة — رُفضت.","Non-numeric, non-finite or formula-like value — rejected."],
+  overflow:["قيمة فيض/سرعة سالبة خارج النطاق المقبول — رُفضت.","Overflow or negative-speed value outside accepted range — rejected."],
+  time:["الزمن يجب أن يكون متزايداً تماماً.","Time must be strictly increasing."]};
+  const mm=msgs[e.message]||msgs.nan;setCsvWarn(mm);
+  csvData=null;S.csvOk=false;analyzedText=null;clearCsvResults();return;}
+ const {t,x}=d,n=t.length;
+ const dur=t[n-1]-t[0];
+ let dist=0,maxAcc=-Infinity,maxDec=Infinity;
+ for(let i=1;i<n;i++){const dt=t[i]-t[i-1];
+  dist+=0.5*(x[i]+x[i-1])/3.6*dt;
+  const a=(x[i]-x[i-1])/3.6/dt;maxAcc=Math.max(maxAcc,a);maxDec=Math.min(maxDec,a);}
+ const meanKmh=dur>0?dist/dur*3.6:NaN;
+ const maxKmh=Math.max(...x);
+ let stops=0,wasFast=false,inStop=false;
+ for(const v of x){if(v>5){wasFast=true;inStop=false;}
+  else if(v<0.5&&wasFast&&!inStop){stops++;inStop=true;wasFast=false;}}
+ const m=num("mass"),massOk=Number.isFinite(m)&&m>0;
+ let keKJ=massOk?0.5*m*((x[n-1]/3.6)**2-(x[0]/3.6)**2)/1000:null;
+ const keOverflow=keKJ!==null&&!Number.isFinite(keKJ);
+ if(keOverflow)keKJ=null;
+ if(![dur,dist,meanKmh,maxKmh,maxAcc,maxDec].every(Number.isFinite)){
+  setCsvWarn(["فيض مشتق في نتائج CSV — رُفضت البيانات ومُسحت النتائج.","Derived overflow in CSV results — data rejected and results cleared."]);
+  csvData=null;S.csvOk=false;analyzedText=null;clearCsvResults();return;}
+ const decMag=maxDec<0?-maxDec:0;
+ csvData=d;S.csvOk=true;analyzedText=$("csvText").value;
+ setRes("rCsvN",n);setRes("rCsvDur",dur);setRes("rCsvDist",dist);setRes("rCsvMean",meanKmh);
+ setRes("rCsvMax",maxKmh);setRes("rCsvAcc",maxAcc);setRes("rCsvDec",decMag);setRes("rCsvStops",stops);
+ setRes("rCsvKE",keKJ===null?"—":keKJ);
+ if(!massOk)setCsvWarn(["كتلة القسم 1 غير صالحة — تغيّر طاقة الحركة مُسح وباقي النتائج محسوبة.","Section 1 mass invalid — kinetic-energy change cleared, other results computed."]);
+ else if(keOverflow)setCsvWarn(["فيض في تغيّر طاقة الحركة (كتلة هائلة) — مُسح فقط وبقي تحليل CSV كاملاً.","Overflow in kinetic-energy change (huge mass) — only it is cleared and the CSV analysis is preserved."]);
+ else setCsvWarn(null);
+ const tag=$("csvTag");tag.hidden=false;
+ tag.textContent=csvSynthetic?(lang==="ar"?"عيّنة اصطناعية موسومة صراحة — مولّدة رياضياً للتجربة، ليست قياساً حقيقياً.":"Explicitly labelled synthetic sample — mathematically generated for trial, not a real measurement.")
+  :(lang==="ar"?"بيانات مدخلة من المستخدم — حُلّلت محلياً على الجهاز فقط.":"User-supplied data — analysed locally on this device only.");
+ const step=Math.max(1,Math.floor(n/900));const pts=[];for(let i=0;i<n;i+=step)pts.push([t[i],x[i]]);
+ if(pts[pts.length-1][0]!==t[n-1])pts.push([t[n-1],x[n-1]]);
+ plot($("csvPlot"),[{pts,label:"km/h"}],{xlabel:lang==="ar"?"الزمن (s)":"time (s)",ylabel:"km/h"});
+ Object.assign(S,{csvN:n,csvDist:dist,csvMean:meanKmh,csvMax:maxKmh,csvStops:stops,csvKE:keKJ,csvAcc:maxAcc,csvDecMag:decMag,csvSynthetic});
+}
+// ---------- export ----------
+function cleanDeep(v){if(typeof v==="number")return Number.isFinite(v)?v:null;
+ if(Array.isArray(v))return v.map(cleanDeep);
+ if(v&&typeof v==="object"){const o={};for(const k in v)o[k]=cleanDeep(v[k]);return o;}return v;}
+function exportDataRaw(){
+ const core=[S.Fres,S.Preq,S.vmax,S.t0100,S.stopDist,S.brakeDist,S.transfer,S.yawDeg,S.ayG,S.KusDeg,S.FyPeak,S.bodyF,S.hopF,S.tractive];
+ const valid=!!(S.longOk&&S.brakeOk&&S.cornerOk&&S.tireOk&&S.suspOk&&S.driveOk&&core.every(v=>v===null||v===undefined||Number.isFinite(v)));
+ return {lab:"LAB 27 Vehicle Dynamics & Automotive Engineering",developer:"المطور مرتضى / Developer Mortada",valid,
+  longitudinal:{resistance_N:S.Fres,requiredPower_kW:S.Preq,topSpeed_kmh:S.vmax,t0_100_s:S.t0100,accel_m_s2:S.accel,tractionCap_N:S.Fcap,model:"constant power, traction-capped, no gear shifts (labelled simplified)"},
+  braking:{stoppingDistance_m:S.stopDist,brakingDistance_m:S.brakeDist,loadTransfer_N:S.transfer,idealFrontBias_pct:S.bias},
+  cornering:{Kus_deg_per_g:S.KusDeg,Kus_rad_per_g:S.KusRad,yawRate_deg_s:S.yawDeg,ay_g:S.ayG,radius_m:S.radius,state:S.stab,characteristicOrCritical_kmh:S.vchar,model:"linear bicycle model (labelled simplified)"},
+  tire:{Fy_N:S.Fy,Fx_N:S.Fx,peakFy_N:S.FyPeak,slipAtPeak_deg:S.alphaPeak,model:"simplified Pacejka, fixed coefficients (labelled)"},
+  suspension:{bodyFreq_Hz:S.bodyF,wheelHopFreq_Hz:S.hopF,bodyZetaApprox:S.bodyZeta,transmissibilityApprox:S.trans},
+  drivetrain:{tractiveForce_N:S.tractive,speed_kmh:S.driveSpeed,enginePower_kW:S.engPower,gradeability_deg:S.gradeability,rpmAt100:rpm100Safe()},
+  csv:csvData?{n:S.csvN,distance_m:S.csvDist,meanSpeed_kmh:S.csvMean,maxSpeed_kmh:S.csvMax,stops:S.csvStops,keChange_kJ:S.csvKE,synthetic:!!S.csvSynthetic}:null,
+  note:"Educational simplified models, labelled. No real measurements claimed."};
+}
+function rpm100Safe(){return S.rpm100===undefined?null:S.rpm100;}
+function exportData(){return cleanDeep(exportDataRaw());}
+function download(name,content,type){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([content],{type}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},400);}
+const csvCell=v=>{let s=v===null||v===undefined?"":String(v);if(/^\s*[=+\-@\t\r|%]/.test(s)&&!/^[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?$/.test(s.trim()))s="'"+s;if(/[",\n\r]/.test(s))s='"'+s.replace(/"/g,'""')+'"';return s;};
+$("expCsv").addEventListener("click",()=>{
+ const d=exportData();const rows=[["key","value"]];
+ const flat=(o,p)=>{for(const k in o){const v=o[k];if(v&&typeof v==="object"&&!Array.isArray(v))flat(v,p+k+".");else rows.push([p+k,Array.isArray(v)?v.join(";"):v]);}};
+ flat(d,"");download("lab27-vehicle-dynamics.csv","\ufeff"+rows.map(r=>r.map(csvCell).join(",")).join("\n"),"text/csv;charset=utf-8");
+ logEv("صُدّر CSV","CSV exported");});
+$("expJson").addEventListener("click",()=>{download("lab27-vehicle-dynamics.json",JSON.stringify(exportData(),null,2),"application/json");logEv("صُدّر JSON","JSON exported");});
+// ---------- CSV events ----------
+$("csvAnalyze").addEventListener("click",()=>{analyzeCsv();if(csvData)logEv("حُلّل أثر سرعة CSV: "+S.csvN+" عيّنة","CSV speed trace analysed: "+S.csvN+" samples");});
+$("csvClear").addEventListener("click",()=>{$("csvText").value="";$("csvFile").value="";csvData=null;csvSynthetic=false;sampleText=null;analyzedText=null;S.csvOk=false;setCsvWarn(null);
+ clearCsvResults();logEv("مُسحت بيانات CSV","CSV data cleared");});
+$("csvSample").addEventListener("click",()=>{
+ let out="time,speed_kmh\n";
+ for(let i=0;i<=120;i++){const t=i*0.5;let v;
+  if(t<10)v=6*t;else if(t<25)v=60;else if(t<35)v=60-6*(t-25);else if(t<40)v=0;
+  else if(t<50)v=4.5*(t-40);else v=45;
+  out+=t.toFixed(1)+","+v.toFixed(2)+"\n";}
+ $("csvText").value=out;sampleText=out;analyzeCsv();
+ logEv("حُمّلت عيّنة اصطناعية موسومة","Labelled synthetic sample loaded");});
+$("csvFile").addEventListener("change",e=>{const f=e.target.files[0];if(!f)return;
+ if(f.size>5*1024*1024){setCsvWarn(["الملف أكبر من 5MB — رُفض.","File larger than 5MB — rejected."]);csvData=null;S.csvOk=false;analyzedText=null;clearCsvResults();return;}
+ const rd=new FileReader();
+ rd.onload=()=>{$("csvText").value=String(rd.result||"");analyzeCsv();};
+ rd.onerror=()=>{csvData=null;S.csvOk=false;analyzedText=null;clearCsvResults();
+  setCsvWarn(["تعذّرت قراءة الملف — لم تُحلَّل أي بيانات.","Could not read the file — no data was analysed."]);};
+ rd.onabort=rd.onerror;
+ rd.readAsText(f);});
+$("csvText").addEventListener("input",()=>{
+ if(csvData&&$("csvText").value!==analyzedText){csvData=null;S.csvOk=false;clearCsvResults();
+  setCsvWarn(["عُدّل نص CSV — اضغط «حلّل البيانات» لتحديث النتائج.","CSV text edited — press Analyse to refresh results."]);}
+ else if(!csvData&&lastCsvWarn)setCsvWarn(null);});
+// ---------- recompute ----------
+function recompute(){longCalc();brakeCalc();cornerCalc();tireCalc();suspCalc();driveCalc();
+ if(csvData&&$("csvText").value===analyzedText)analyzeCsv();else if(!csvData)clearPlot("csvPlot");}
+let logTimer=null,rafPending=false;
+function scheduleRecompute(){if(rafPending)return;rafPending=true;requestAnimationFrame(()=>{rafPending=false;recompute();});}
+document.querySelectorAll("input[type=number]").forEach(el=>{
+ el.addEventListener("input",()=>{scheduleRecompute();});});
+let resizeTimer=null;
+window.addEventListener("resize",()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(()=>{recompute();},200);});
+// ---------- language ----------
+function setLang(l){
+ lang=l;document.documentElement.lang=l;document.documentElement.dir=l==="ar"?"rtl":"ltr";
+ document.querySelectorAll("[data-ar]").forEach(el=>{el.textContent=l==="ar"?el.dataset.ar:el.dataset.en;});
+ $("langAr").setAttribute("aria-pressed",l==="ar"?"true":"false");
+ $("langEn").setAttribute("aria-pressed",l==="en"?"true":"false");
+ $("sabInput").placeholder=l==="ar"?"اسأل صابونة…":"Ask Sabouna…";
+ $("sabInput").setAttribute("aria-label",l==="ar"?"اسأل صابونة AI":"Ask Sabouna AI");
+ $("sabBtn").setAttribute("aria-label",l==="ar"?"صابونة AI":"Sabouna AI");
+ $("sabPanel").setAttribute("aria-label",l==="ar"?"صابونة AI":"Sabouna AI");
+ $("sabMsgs").setAttribute("aria-label",l==="ar"?$("sabMsgs").dataset.arLabel:$("sabMsgs").dataset.enLabel);
+ document.title=l==="ar"?"LAB 27 — مختبر ديناميكا المركبات وهندسة السيارات":"LAB 27 — Vehicle Dynamics & Automotive Engineering Lab";
+ buildQuick();renderLog();recompute();
+ const plotLabels={longPlot:["رسم القدرة المطلوبة والمقاومة مقابل السرعة","Required power and resistance versus speed plot"],cornerPlot:["رسم معدل الانعراج مقابل السرعة","Yaw rate versus speed plot"],tirePlot:["رسم قوة إطار Pacejka مقابل زاوية الانزلاق","Pacejka lateral force versus slip angle plot"],suspPlot:["رسم استجابة تعليق ربع السيارة لدرجة طريق","Quarter-car road step response plot"],csvPlot:["رسم أثر سرعة CSV","CSV speed trace plot"]};
+ for(const id in plotLabels){const el=$(id);if(el)el.setAttribute("aria-label",l==="ar"?plotLabels[id][0]:plotLabels[id][1]);}
+ if(lastCsvWarn){const t=l==="ar"?lastCsvWarn[0]:lastCsvWarn[1];if($("csvWarn").textContent!==t)$("csvWarn").textContent=t;}
+}
+$("langAr").addEventListener("click",()=>setLang("ar"));
+$("langEn").addEventListener("click",()=>setLang("en"));
+// ---------- Sabouna AI ----------
+const sabHistory=[];
+const KB=[
+ {keys:["اسمك","من صنعك","من طورك","من أنت","your name","who made you","who created you","who are you"],
+  ar:()=>"أنا صابونة AI، طوّرني المطور مرتضى / Developer Mortada. اسألني عن بيانات مختبر المركبات الحية.",
+  en:()=>"I am Sabouna AI, made by Developer Mortada / المطور مرتضى. Ask me about your live vehicle-lab data."},
+ {keys:["سرعتي القصوى","السرعة القصوى","سرعة قصوى","top speed","مقاومة الهواء","مقاومة التدحرج","المقاومة الكلية","air resistance","rolling resistance","total resistance","القدرة المطلوبة","required power","تسارع المركبة","تسارع السيارة","vehicle acceleration"],
+  ar:()=>`المقاومة الكلية الحالية ${fmt(S.Fres)} N والقدرة المطلوبة ${fmt(S.Preq)} kW والسرعة القصوى ${fmt(S.vmax)} km/h وزمن 0–100 المبسط ${fmt(S.t0100)} s والتسارع المتاح ${fmt(S.accel)} m/s².`,
+  en:()=>`Current total resistance ${fmt(S.Fres)} N, required power ${fmt(S.Preq)} kW, top speed ${fmt(S.vmax)} km/h, simplified 0–100 time ${fmt(S.t0100)} s, available acceleration ${fmt(S.accel)} m/s².`},
+ {keys:["مسافة الكبح","مسافة التوقف","كبح المركبة","تباطؤ المركبة","braking distance","stopping distance","انتقال الحمل","load transfer","انحياز الكبح","brake bias"],
+  ar:()=>`مسافة الكبح ${fmt(S.brakeDist)} m والتوقف الكلي ${fmt(S.stopDist)} m وانتقال الحمل ${fmt(S.transfer)} N وانحياز الكبح الأمامي المثالي ${fmt(S.bias)}%.`,
+  en:()=>`Braking distance ${fmt(S.brakeDist)} m, total stopping ${fmt(S.stopDist)} m, load transfer ${fmt(S.transfer)} N, ideal front brake bias ${fmt(S.bias)}%.`},
+ {keys:["نقص التوجيه","فرط التوجيه","انعطاف المركبة","معدل الانعراج","explain understeer","my understeer","understeer gradient","oversteer gradient","yaw rate","cornering stiffness"],
+  ar:()=>`تدرّج نقص التوجيه Kus = ${fmt(S.KusDeg)} °/g (${S.stab||"—"}) ومعدل الانعراج ${fmt(S.yawDeg)} °/s والتسارع الجانبي ${fmt(S.ayG)} g ونصف القطر ${fmt(S.radius)} m.`,
+  en:()=>`Understeer gradient Kus = ${fmt(S.KusDeg)} °/g (${S.stab||"—"}), yaw rate ${fmt(S.yawDeg)} °/s, lateral acceleration ${fmt(S.ayG)} g, radius ${fmt(S.radius)} m.`},
+ {keys:["إطار المركبة","إطارات المركبة","قوة الإطار","انزلاق الإطار","زاوية الانزلاق","pacejka model","pacejka tire","نموذج pacejka","slip angle","tire force","tyre force"],
+  ar:()=>`قوة الإطار الجانبية الحالية Fy = ${fmt(S.Fy)} N وقمتها العددية ${fmt(S.FyPeak)} N عند زاوية انزلاق ${fmt(S.alphaPeak)}°. نموذج Pacejka مبسط موسوم.`,
+  en:()=>`Current tire lateral force Fy = ${fmt(S.Fy)} N, numerical peak ${fmt(S.FyPeak)} N at slip angle ${fmt(S.alphaPeak)}°. Labelled simplified Pacejka model.`},
+ {keys:["تعليق المركبة","تعليق السيارة","تردد التعليق","ربع سيارة","قفز العجلة","quarter car","quarter-car","suspension frequency","wheel hop","wheel-hop"],
+  ar:()=>`تردد جسم التعليق ${fmt(S.bodyF)} Hz وتردد قفز العجلة ${fmt(S.hopF)} Hz وζ الجسم التقريبية ${fmt(S.bodyZeta)} والنفاذية التقريبية ${fmt(S.trans)}.`,
+  en:()=>`Suspension body frequency ${fmt(S.bodyF)} Hz, wheel-hop frequency ${fmt(S.hopF)} Hz, approximate body ζ ${fmt(S.bodyZeta)}, approximate transmissibility ${fmt(S.trans)}.`},
+ {keys:["منظومة الدفع","نسبة الترس","عزم المحرك","قابلية الصعود","drivetrain","gear ratio","engine torque","gradeability"],
+  ar:()=>`قوة الجر ${fmt(S.tractive)} N وسرعة المركبة عند دوراتك ${fmt(S.driveSpeed)} km/h وقدرة المحرك ${fmt(S.engPower)} kW وقابلية الصعود التقريبية ${fmt(S.gradeability)}°.`,
+  en:()=>`Tractive force ${fmt(S.tractive)} N, vehicle speed at your rpm ${fmt(S.driveSpeed)} km/h, engine power ${fmt(S.engPower)} kW, approximate gradeability ${fmt(S.gradeability)}°.`},
+ {keys:["csv trace","csv speed","تحليل csv","بيانات csv","أثر سرعة","اثر سرعة","speed trace","تحليل القياس"],
+  ar:()=>csvData?`آخر تحليل CSV: ${S.csvN} عيّنة، مسافة ${fmt(S.csvDist)} m، متوسط سرعة ${fmt(S.csvMean)} km/h، أقصى سرعة ${fmt(S.csvMax)} km/h، توقفات ${S.csvStops}${S.csvSynthetic?" (عيّنة اصطناعية موسومة)":""}.`:"الصق CSV بعمودين زمن/سرعة في القسم 7 أو جرّب العيّنة الاصطناعية الموسومة، وسأحسب المسافة والتوقفات.",
+  en:()=>csvData?`Last CSV analysis: ${S.csvN} samples, distance ${fmt(S.csvDist)} m, mean speed ${fmt(S.csvMean)} km/h, max speed ${fmt(S.csvMax)} km/h, stops ${S.csvStops}${S.csvSynthetic?" (labelled synthetic sample)":""}.`:"Paste a two-column time/speed CSV in section 7 or try the labelled synthetic sample, and I will compute distance and stops."},
+ {keys:["كيف أستخدم المختبر","كيف استخدم المختبر","استخدام المختبر","ما هذا المختبر","how to use this lab","how do i use this lab","this lab"],
+  ar:()=>"هذا مختبر ديناميكا مركبات تفاعلي: ابدأ بلوحة التحكم، غيّر مدخلات كل قسم وشاهد الرسوم، جرّب μ منخفضاً للكبح، بدّل Cf/Cr بين نقص وفرط التوجيه، وحلّل أثر سرعة CSV خاصاً بك. كل النماذج المبسطة موسومة وتعليمية.",
+  en:()=>"This is an interactive vehicle dynamics lab: start at the dashboard, change each section's inputs and watch the plots, try low μ for braking, swap Cf/Cr between understeer and oversteer, and analyse your own CSV speed trace. All simplified models are labelled and educational."},
+ {keys:["تواصل مع المطور","معلومات التواصل","المطور مرتضى","من المطور","contact details","contact information","developer mortada","who is the developer"],
+  ar:()=>"المطور مرتضى / Developer Mortada. تواصل: Instagram @hd34، ‎+17633422732‎، ‎+447576061496‎.",
+  en:()=>"Developer Mortada / المطور مرتضى. Contact: Instagram @hd34, +17633422732, +447576061496."}
+];
+function sabNormalize(text){
+ return String(text).toLowerCase()
+  .replace(/[\u064B-\u065F\u0670\u0640]/g,"")
+  .replace(/[إأآ]/g,"ا").replace(/ؤ/g,"و").replace(/ئ/g,"ي").replace(/ى/g,"ي").replace(/ة/g,"ه")
+  .replace(/[؟،؛?!.,;:()\[\]{}"'«»\/\\|@#$%^&*_+=<>~`-]+/g," ")
+  .replace(/\s+/g," ").trim();
+}
+function sabTokenVariants(tok){
+ const out=new Set([tok]);let t=tok;
+ const prefixes=["وبال","فبال","بال","وال","فال","لل","ال"];
+ let changed=true;
+ while(changed){changed=false;
+  for(const pre of prefixes){if(t.startsWith(pre)&&t.length-pre.length>=2){t=t.slice(pre.length);out.add(t);changed=true;break;}}
+  if(!changed&&/^[وفبل]/.test(t)&&t.length>=4){t=t.slice(1);out.add(t);changed=true;}}
+ for(const base of [...out]){
+  if(base.endsWith("تي")&&base.length>3)out.add(base.slice(0,-2)+"ه");
+  if(base.endsWith("ي")&&base.length>3)out.add(base.slice(0,-1));
+  if(/(تك|ته|تنا)$/.test(base)&&base.length>4)out.add(base.replace(/(تك|ته|تنا)$/,"ه"));
+ }
+ return out;
+}
+function wordMatch(text,key){
+ const tToks=sabNormalize(text).split(" ").filter(Boolean);
+ const kToks=sabNormalize(key).split(" ").filter(Boolean);
+ if(!kToks.length||kToks.length>tToks.length)return false;
+ const tVars=tToks.map(sabTokenVariants);
+ const kVars=kToks.map(sabTokenVariants);
+ for(let i=0;i+kToks.length<=tToks.length;i++){
+  let all=true;
+  for(let j=0;j<kToks.length;j++){
+   let hit=false;
+   for(const kv of kVars[j])if(tVars[i+j].has(kv)){hit=true;break;}
+   if(!hit){all=false;break;}}
+  if(all)return true;}
+ return false;
+}
+function sabMsg(text,who){const box=$("sabMsgs");const d=document.createElement("div");d.className="msg "+(who==="user"?"user":"bot");d.textContent=text;box.appendChild(d);box.scrollTop=box.scrollHeight;return d;}
+function buildQuick(){
+ const q=$("sabQuick");q.innerHTML="";
+ const items=lang==="ar"?["ما سرعتي القصوى؟","اشرح نقص التوجيه","مسافة التوقف؟","كيف أستخدم المختبر؟"]:["What is my top speed?","Explain understeer","Stopping distance?","How do I use this lab?"];
+ items.forEach(t=>{const b=document.createElement("button");b.type="button";b.textContent=t;b.addEventListener("click",()=>{sabAsk(t);});q.appendChild(b);});
+}
+let sabBusy=false;
+function sabPushHistory(entry){sabHistory.push(entry);while(sabHistory.length>20)sabHistory.shift();}
+async function sabAsk(text){
+ const msg=(text||"").trim();if(!msg||sabBusy)return;
+ sabMsg(msg,"user");
+ const hit=KB.find(e=>e.keys.some(k=>wordMatch(msg,k)));
+ if(hit){const reply=lang==="ar"?hit.ar():hit.en();sabMsg(reply,"sab");
+  sabPushHistory({role:"user",content:msg,local:true});
+  sabPushHistory({role:"assistant",content:reply,local:true});return;}
+ // history payload: prior turns only (no duplicate current message),
+ // local KB replies with live aggregates excluded for privacy
+ const historyPayload=sabHistory.filter(e=>!e.local).slice(-10)
+  .map(e=>({role:e.role,content:e.content}));
+ sabPushHistory({role:"user",content:msg});
+ const thinking=sabMsg(lang==="ar"?"صابونة تفكّر…":"Sabouna is thinking…","sab");
+ sabBusy=true;const sendBtn=$("sabSend");if(sendBtn)sendBtn.disabled=true;
+ const fallback=lang==="ar"?"خدمة صابونة العامة غير متاحة الآن — أسئلة المختبر وبياناتك الحية أجيب عنها محلياً. جرّب سؤالاً عن السرعة القصوى أو مسافة التوقف أو نقص التوجيه.":"Sabouna's general service is unavailable right now — lab and live-data questions are answered locally. Try asking about top speed, stopping distance or understeer.";
+ let reply=fallback;
+ const ctrl=new AbortController();const to=setTimeout(()=>ctrl.abort(),45000);
+ try{
+  const res=await fetch("https://sabouna-ai-production.up.railway.app/api/assistant/chat",{method:"POST",signal:ctrl.signal,headers:{"Content-Type":"application/json"},
+   body:JSON.stringify({message:msg,project:"lab-vehicle-dynamics",lang,history:historyPayload})});
+  const data=await res.json().catch(()=>({}));
+  if(!res.ok)throw new Error("http "+res.status);
+  reply=data.reply||data.error||fallback;
+ }catch(e){reply=fallback;}
+ finally{clearTimeout(to);sabBusy=false;if(sendBtn)sendBtn.disabled=false;}
+ thinking.textContent=reply;
+ sabPushHistory({role:"assistant",content:reply});
+ $("sabMsgs").scrollTop=$("sabMsgs").scrollHeight;
+}
+$("sabForm").addEventListener("submit",e=>{e.preventDefault();const v=$("sabInput").value;$("sabInput").value="";sabAsk(v);});
+$("sabBtn").addEventListener("click",()=>{const p=$("sabPanel");const open=!p.classList.contains("open");p.classList.toggle("open",open);$("sabBtn").setAttribute("aria-expanded",open?"true":"false");
+ if(open){$("sabInput").focus();logEv("فُتحت صابونة AI","Sabouna AI opened");}});
+function closeSab(){$("sabPanel").classList.remove("open");$("sabBtn").setAttribute("aria-expanded","false");$("sabBtn").focus();}
+$("sabClose").addEventListener("click",closeSab);
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("sabPanel").classList.contains("open"))closeSab();});
+// eyes follow pointer/touch (respecting reduced motion)
+const pupils=document.querySelectorAll(".pupil");let eyeRaf=false,eyeX=0,eyeY=0;
+const eyeMq=window.matchMedia("(prefers-reduced-motion: reduce)");
+let eyeReduced=eyeMq.matches;
+function moveEyes(){eyeRaf=false;if(eyeReduced)return;const btn=$("sabBtn").getBoundingClientRect();const cx=btn.left+btn.width/2,cy=btn.top+btn.height/2;
+ const dx=eyeX-cx,dy=eyeY-cy,d=Math.hypot(dx,dy)||1,m=Math.min(4,d/40);
+ pupils.forEach(p=>{p.style.transform=`translate(${dx/d*m}px,${dy/d*m}px)`;});}
+function queueEyes(x,y){if(eyeReduced)return;eyeX=x;eyeY=y;if(!eyeRaf){eyeRaf=true;requestAnimationFrame(moveEyes);}}
+window.addEventListener("pointermove",e=>queueEyes(e.clientX,e.clientY),{passive:true});
+window.addEventListener("pointerdown",e=>queueEyes(e.clientX,e.clientY),{passive:true});
+window.addEventListener("touchmove",e=>{if(e.touches[0])queueEyes(e.touches[0].clientX,e.touches[0].clientY);},{passive:true});
+if(eyeMq.addEventListener)eyeMq.addEventListener("change",e=>{eyeReduced=e.matches;
+ if(eyeReduced)pupils.forEach(p=>{p.style.transform="";});});
+// ---------- hero scene: vehicle on road, rotating wheels ----------
+(function(){
+ const cv=$("heroCanvas");if(!cv)return;const ctx=cv.getContext("2d");
+ const heroMq=window.matchMedia("(prefers-reduced-motion: reduce)");
+ let reduced=heroMq.matches;
+ let raf=null,t0=performance.now(),heroVisible=true;
+ if("IntersectionObserver" in window)new IntersectionObserver(es=>{heroVisible=es[0].isIntersecting;
+  if(heroVisible&&!reduced&&!document.hidden){cancelAnimationFrame(raf);raf=requestAnimationFrame(frame);}}).observe(cv);
+ function wheel(x,y,r,ang){
+  ctx.fillStyle="#0b1226";ctx.strokeStyle="#7dd3fc";ctx.lineWidth=3;
+  ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill();ctx.stroke();
+  ctx.strokeStyle="#34d399";ctx.lineWidth=2.5;
+  for(let i=0;i<5;i++){const a=ang+i*Math.PI*2/5;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+Math.cos(a)*(r-3),y+Math.sin(a)*(r-3));ctx.stroke();}
+  ctx.fillStyle="#eef6ff";ctx.beginPath();ctx.arc(x,y,4,0,7);ctx.fill();}
+ function frame(now){
+  const dpr=Math.min(window.devicePixelRatio||1,1.5);
+  const W=cv.clientWidth||800,H=cv.clientHeight||300;
+  if(cv.width!==Math.round(W*dpr)||cv.height!==Math.round(H*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);}
+  ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,H);
+  const t=reduced?0.6:(now-t0)/1000;
+  // speed-line backdrop
+  for(let i=0;i<14;i++){const y=24+(i*37)%(H*0.55),len=40+(i%4)*26;
+   const x=W-((i*173+t*(160+i*14))%(W+180));
+   ctx.strokeStyle=i%3?"rgba(125,211,252,.4)":"rgba(52,211,153,.45)";ctx.lineWidth=2;
+   ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+len,y);ctx.stroke();}
+  const roadY=H*0.82;
+  // road
+  ctx.fillStyle="rgba(10,18,38,.9)";ctx.fillRect(0,roadY,W,H-roadY);
+  ctx.strokeStyle="rgba(125,211,252,.6)";ctx.lineWidth=2;
+  ctx.beginPath();ctx.moveTo(0,roadY);ctx.lineTo(W,roadY);ctx.stroke();
+  ctx.fillStyle="#fbbf24";
+  const dashW=46,gap=34,off=(t*260)%(dashW+gap);
+  for(let x=-off;x<W;x+=dashW+gap)ctx.fillRect(x,roadY+(H-roadY)/2-2,dashW,4);
+  // car body (side profile, gently bobbing)
+  const cw=Math.min(430,W*0.72),ch=cw*0.30;
+  const cx=W/2-cw/2,cy=roadY-ch*0.62+Math.sin(t*7)*1.6;
+  const g=ctx.createLinearGradient(cx,cy,cx+cw,cy+ch);
+  g.addColorStop(0,"#065f46");g.addColorStop(0.45,"#0ea5b7");g.addColorStop(1,"#6b21a8");
+  ctx.fillStyle=g;ctx.strokeStyle="rgba(238,246,255,.75)";ctx.lineWidth=2;
+  ctx.beginPath();
+  ctx.moveTo(cx+6,cy+ch*0.72);
+  ctx.quadraticCurveTo(cx+cw*0.04,cy+ch*0.42,cx+cw*0.16,cy+ch*0.38);
+  ctx.quadraticCurveTo(cx+cw*0.28,cy+ch*0.06,cx+cw*0.46,cy+ch*0.04);
+  ctx.quadraticCurveTo(cx+cw*0.66,cy+ch*0.06,cx+cw*0.78,cy+ch*0.36);
+  ctx.quadraticCurveTo(cx+cw*0.95,cy+ch*0.42,cx+cw*0.985,cy+ch*0.62);
+  ctx.quadraticCurveTo(cx+cw*0.99,cy+ch*0.78,cx+cw*0.94,cy+ch*0.80);
+  ctx.lineTo(cx+cw*0.86,cy+ch*0.80);
+  ctx.arc(cx+cw*0.76,cy+ch*0.80,ch*0.30,0,Math.PI,true);
+  ctx.lineTo(cx+cw*0.34,cy+ch*0.80);
+  ctx.arc(cx+cw*0.24,cy+ch*0.80,ch*0.30,0,Math.PI,true);
+  ctx.lineTo(cx+cw*0.05,cy+ch*0.80);
+  ctx.quadraticCurveTo(cx,cy+ch*0.78,cx+6,cy+ch*0.72);
+  ctx.closePath();ctx.fill();ctx.stroke();
+  // windows
+  ctx.fillStyle="rgba(190,242,255,.85)";
+  ctx.beginPath();
+  ctx.moveTo(cx+cw*0.30,cy+ch*0.34);
+  ctx.quadraticCurveTo(cx+cw*0.38,cy+ch*0.13,cx+cw*0.47,cy+ch*0.12);
+  ctx.lineTo(cx+cw*0.47,cy+ch*0.34);ctx.closePath();ctx.fill();
+  ctx.beginPath();
+  ctx.moveTo(cx+cw*0.50,cy+ch*0.12);
+  ctx.quadraticCurveTo(cx+cw*0.63,cy+ch*0.14,cx+cw*0.72,cy+ch*0.34);
+  ctx.lineTo(cx+cw*0.50,cy+ch*0.34);ctx.closePath();ctx.fill();
+  // headlight beam
+  ctx.fillStyle="rgba(251,191,36,.20)";
+  ctx.beginPath();ctx.moveTo(cx+cw*0.97,cy+ch*0.58);
+  ctx.lineTo(Math.min(W,cx+cw*1.28),cy+ch*0.42);ctx.lineTo(Math.min(W,cx+cw*1.28),cy+ch*0.86);
+  ctx.closePath();ctx.fill();
+  ctx.fillStyle="#fde68a";ctx.beginPath();ctx.arc(cx+cw*0.965,cy+ch*0.58,5,0,7);ctx.fill();
+  // wheels rotating with road speed
+  const wr=ch*0.30,ang=t*9;
+  wheel(cx+cw*0.24,cy+ch*0.80,wr,ang);
+  wheel(cx+cw*0.76,cy+ch*0.80,wr,ang);
+  // particles
+  for(let i=0;i<22;i++){const px=(i*97+t*(20+i%5*8))%W,py=(i*53+Math.sin(t+i)*16+H)%(H*0.7);
+   ctx.fillStyle=i%3?"rgba(125,211,252,.65)":"rgba(52,211,153,.7)";ctx.beginPath();ctx.arc(px,py,1.8,0,7);ctx.fill();}
+  if(!reduced&&!document.hidden&&heroVisible)raf=requestAnimationFrame(frame);
+ }
+ raf=requestAnimationFrame(frame);
+ document.addEventListener("visibilitychange",()=>{if(!document.hidden&&!reduced){cancelAnimationFrame(raf);raf=requestAnimationFrame(frame);}});
+ if(heroMq.addEventListener)heroMq.addEventListener("change",e=>{reduced=e.matches;cancelAnimationFrame(raf);raf=requestAnimationFrame(frame);});
+ let heroResizeTimer=null;
+ window.addEventListener("resize",()=>{clearTimeout(heroResizeTimer);
+  heroResizeTimer=setTimeout(()=>{if(reduced){cancelAnimationFrame(raf);raf=requestAnimationFrame(frame);}},200);});
+})();
+// init
+const qLang=(new URLSearchParams(location.search).get("lang")||"").toLowerCase();
+setLang(qLang==="en"?"en":"ar");
+logEv("بدأ مختبر LAB 27 — اللوحة حية","LAB 27 started — dashboard live");
+sabMsg(lang==="ar"?"مرحباً! أنا صابونة AI. اسألني عن بياناتك الحية: السرعة القصوى، الكبح وانتقال الحمل، نقص التوجيه، إطار Pacejka، التعليق، منظومة الدفع، أو أثر سرعة CSV. تعليمي فقط.":"Hi! I am Sabouna AI. Ask me about your live data: top speed, braking and load transfer, understeer, Pacejka tire, suspension, drivetrain, or CSV speed trace. Educational only.","sab");
+</script>
+</body>
+</html>
